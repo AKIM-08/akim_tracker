@@ -2,6 +2,7 @@
 //   POST /api/login   { name, password } -> { token, name }
 //   POST /api/logout  (signed in)        -> { ok }
 //   POST /api/password (signed in) { current, next } -> { ok }  signs out the account's other devices
+//   POST /api/verify (signed in) { password } -> { ok }  checks the password before a destructive action
 //   GET  /api/state   (signed in)        -> { rev, data }  (rev 0, data null before the first save)
 //   PUT  /api/state   (signed in) { rev, data } -> { rev }  409 if another device saved since `rev`
 // Accounts are created with ./add-user.py; there is no sign-up.
@@ -51,20 +52,33 @@ async function login(request, env) {
   return json({ token, name });
 }
 
-async function changePassword(request, env, name, tokenHash) {
-  const body = await request.json().catch(() => ({}));
-  const current = String(body.current || ''), next = String(body.next || '');
-  if (next.length < 8) return json({ error: 'The new password needs at least 8 characters' }, 400);
+// Checks a signed-in user's password. Returns an error Response, or null if it is right.
+// Same lockout as sign-in, so a stolen session can't be used to guess the password.
+async function checkPassword(env, name, password) {
   const user = await env.DB.prepare('SELECT salt, hash, locked_until FROM users WHERE name = ?').bind(name).first();
   const now = Date.now();
   if (!user) return json({ error: 'Please sign in again' }, 401);
   if (user.locked_until > now) return json({ error: 'Too many attempts. Try again in a few minutes.' }, 429);
-  // Same lockout as sign-in, so a stolen session can't be used to guess the password.
-  if (!sameText(await pbkdf2(current, user.salt), user.hash)) {
+  if (!sameText(await pbkdf2(password, user.salt), user.hash)) {
     await env.DB.prepare('UPDATE users SET fails = fails + 1, locked_until = CASE WHEN fails + 1 >= ? THEN ? ELSE 0 END WHERE name = ?')
       .bind(MAX_FAILS, now + LOCK_MS, name).run();
-    return json({ error: 'The current password is wrong' }, 403);
+    return json({ error: 'The password is wrong' }, 403);
   }
+  await env.DB.prepare('UPDATE users SET fails = 0, locked_until = 0 WHERE name = ?').bind(name).run();
+  return null;
+}
+
+async function verifyPassword(request, env, name) {
+  const body = await request.json().catch(() => ({}));
+  return await checkPassword(env, name, String(body.password || '')) || json({ ok: true });
+}
+
+async function changePassword(request, env, name, tokenHash) {
+  const body = await request.json().catch(() => ({}));
+  const current = String(body.current || ''), next = String(body.next || '');
+  if (next.length < 8) return json({ error: 'The new password needs at least 8 characters' }, 400);
+  const bad = await checkPassword(env, name, current);
+  if (bad) return bad.status === 403 ? json({ error: 'The current password is wrong' }, 403) : bad;
   const salt = hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
   await env.DB.batch([
     env.DB.prepare('UPDATE users SET salt = ?, hash = ?, fails = 0, locked_until = 0 WHERE name = ?').bind(salt, await pbkdf2(next, salt), name),
@@ -89,6 +103,7 @@ export async function handleApi(request, env, route) {
       return json({ ok: true });
     }
     if (route === 'password' && method === 'POST') return await changePassword(request, env, name, tokenHash);
+    if (route === 'verify' && method === 'POST') return await verifyPassword(request, env, name);
     if (route === 'state' && method === 'GET') {
       const row = await env.DB.prepare('SELECT rev, data FROM state WHERE name = ?').bind(name).first();
       return json(row ? { rev: row.rev, data: JSON.parse(row.data) } : { rev: 0, data: null });

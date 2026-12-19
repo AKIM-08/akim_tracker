@@ -1619,8 +1619,26 @@ const ACTIONS = {
     sync.status = 'ok'; sync.last = 0; render();
   },
   'clear-all': () => {
-    if (!confirm(syncCfg().token ? 'Delete all data on every synced device and start with an empty tracker?' : 'Delete all data and start with an empty tracker?')) return;
-    state = emptyState(); closeModal(); commit();
+    const c = syncCfg();
+    const wipe = () => { state = emptyState(); commit(); };
+    if (c.token) {
+      openModal('Start fresh', `
+        <input type="text" name="username" value="${esc(c.name)}" autocomplete="username" hidden>
+        <p class="hint">This deletes all your data on every synced device and starts with an empty tracker. Export your data first if you might want it back.</p>
+        <label>Your password<input class="field" name="password" type="password" required autocomplete="current-password"></label>`,
+        fd => {
+          api('verify', { method: 'POST', body: { password: String(fd.get('password')) } })
+            .then(wipe, e => alert('Nothing was deleted: ' + e.message));
+        }, 'Delete everything');
+    } else {
+      openModal('Start fresh', `
+        <p class="hint">This deletes all your data on this device and starts with an empty tracker. Export your data first if you might want it back.</p>
+        <label>Type DELETE to confirm<input class="field" name="word" required autocomplete="off" autocapitalize="characters"></label>`,
+        fd => {
+          if (String(fd.get('word')).trim().toUpperCase() !== 'DELETE') return alert('Nothing was deleted.');
+          wipe();
+        }, 'Delete everything');
+    }
   },
 };
 
