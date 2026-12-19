@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="1% better">
+  <title>1% better</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E %3Cdefs%3E %3ClinearGradient id="bg" x1="0" y1="0" x2="1" y2="1"%3E%3Cstop offset="0" stop-color="%2326302d"/%3E%3Cstop offset="1" stop-color="%23111615"/%3E%3C/linearGradient%3E %3ClinearGradient id="sage" x1="0" y1="0" x2="1" y2="1"%3E%3Cstop offset="0" stop-color="%23eef4eb"/%3E%3Cstop offset="1" stop-color="%23a9c0a3"/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect width="512" height="512" rx="116" fill="url(%23bg)"/%3E %3Ccircle cx="256" cy="256" r="148" fill="none" stroke="%23d6e3d0" stroke-opacity=".14" stroke-width="46"/%3E %3Ccircle cx="256" cy="256" r="148" fill="none" stroke="url(%23sage)" stroke-width="46" stroke-linecap="round" stroke-dasharray="697 930" transform="rotate(-90 256 256)"/%3E %3Ccircle cx="256" cy="256" r="50" fill="url(%23sage)"/%3E %3C/svg%3E">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#161c1b" id="theme-color">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
+  <style>
+:root {
+  /* Theme "Sage" (dark). Triplets are used as rgb(var(--x) / alpha). */
+  --bg: #0e1312;
+  --tx: 238 242 239;
+  --text: rgb(var(--tx));
+  --muted: rgb(var(--tx) / .58);
+  --faint: rgb(var(--tx) / .32);
+  --hi: 255 255 255;
+  --line: rgb(var(--hi) / .08);
+  --sage: #d6e3d0;
+  --sage-2: #b3c6ad;
+  --acc: 214 227 208;
+  --acc-2: 150 190 150;
+  --acc-hi: #e3ece0;
+  --acc-lo: #b9cab4;
+  --acc-deep: #8ea18a;
+  --scale: #d8e6d2;
+  --tile-a: #e2ebde;
+  --tile-b: #b9cab4;
+  --ink: #18201d;
+  --good: #a9cf9f;
+  --bad: #ef8a6a;
+  --bad-rgb: 239 138 106;
+  --card-a: rgba(255,255,255,.065);
+  --card-b: rgba(255,255,255,.025);
+  --shine: rgba(255,255,255,.06);
+  --shadow: rgba(0,0,0,.75);
+  --glow-1: rgba(70, 100, 85, .22);
+  --glow-2: rgba(60, 70, 75, .25);
+  --panel-a: #1d2422;
+  --panel-b: #161c1b;
+  --pop: rgba(26, 33, 31, .98);
+  --modal: rgba(28, 35, 33, .92);
+  --backdrop: rgba(5, 8, 7, .6);
+  --field: rgba(0, 0, 0, .25);
+  --core: #fff;
+  color-scheme: dark;
+  --radius: 22px;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* Theme "Blush" (light): d8e2dc · ffe5d9 · ffcad4 · f4acb7 · 9d8189 */
+:root[data-theme="blush"] {
+  --bg: #ffe5d9;
+  --tx: 74 52 60;
+  --hi: 120 78 92;
+  --line: rgb(157 129 137 / .28);
+  --sage: #f4acb7;
+  --sage-2: #e8919f;
+  --acc: 244 172 183;
+  --acc-2: 244 172 183;
+  --acc-hi: #ffcad4;
+  --acc-lo: #f4acb7;
+  --acc-deep: #9d8189;
+  --scale: #d9788c;
+  --tile-a: #ffd6de;
+  --tile-b: #f4acb7;
+  --ink: #3f2d34;
+  --good: #5f8f73;
+  --bad: #c84c62;
+  --bad-rgb: 200 76 98;
+  --card-a: rgba(255,255,255,.62);
+  --card-b: rgba(255,255,255,.38);
+  --shine: rgba(255,255,255,.8);
+  --shadow: rgba(157,129,137,.45);
+  --glow-1: rgba(255, 202, 212, .75);
+  --glow-2: rgba(216, 226, 220, .9);
+  --panel-a: #fff6f1;
+  --panel-b: #ffece4;
+  --pop: rgba(255, 246, 241, .98);
+  --modal: rgba(255, 244, 238, .97);
+  --backdrop: rgba(90, 60, 70, .3);
+  --field: rgba(255, 255, 255, .7);
+  --core: #fff;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: var(--sans);
+  color: var(--text);
+  background:
+    radial-gradient(1200px 700px at 70% 60%, var(--glow-1), transparent 60%),
+    radial-gradient(900px 600px at 10% 0%, var(--glow-2), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+input, textarea, select { font: inherit; color: inherit; }
+.ic { flex: none; display: block; }
+
+/* ---------- glass ---------- */
+.glass, .card {
+  background: linear-gradient(180deg, var(--card-a), var(--card-b));
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--shine), 0 20px 50px -30px var(--shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.card { border-radius: var(--radius); padding: 20px 22px; position: relative; min-width: 0; }
+.label {
+  font-size: 12.5px; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--muted); font-weight: 500; margin: 0;
+}
+.serif { font-family: var(--serif); font-weight: 500; }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.row { display: flex; align-items: center; gap: 10px; }
+.between { justify-content: space-between; }
+.icon-btn {
+  width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center;
+  color: var(--muted); transition: background .15s, color .15s;
+}
+.icon-btn:hover { background: rgb(var(--hi) / .07); color: var(--text); }
+
+/* ---------- nav ---------- */
+.nav {
+  /* Centred with inset + auto margins (no transform) and no backdrop blur: that combination
+     left stale, half-painted strips on the sidebar in Chromium after page re-renders. */
+  position: fixed; top: 12px; bottom: 12px; left: 20px; margin: auto 0; height: fit-content;
+  max-height: calc(100vh - 24px); overflow: hidden auto; scrollbar-width: none;
+  width: 76px; border-radius: 40px;
+  padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  z-index: 5;
+  background: linear-gradient(180deg, var(--panel-a), var(--panel-b));
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.avatar {
+  position: relative;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(160deg, var(--sage), var(--sage-2));
+  color: var(--ink); font-family: var(--serif); font-size: 24px; font-weight: 600;
+  display: grid; place-items: center; margin-bottom: 16px;
+  box-shadow: 0 6px 20px -6px rgb(var(--acc) / .5);
+}
+.nav-item {
+  width: 60px; padding: 10px 0 8px; border-radius: 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { color: var(--text); background: rgb(var(--hi) / .04); }
+.nav-item.active { color: var(--text); background: rgb(var(--acc-2) / .16); }
+
+main { grid-column: 2; padding: 18px 22px 18px 14px; min-width: 0; }
+
+/* ---------- dashboard grid ---------- */
+.dash {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    "vision vision nums nums"
+    "tasks habits balance all"
+    "goals energy balance all";
+}
+.a-vision { grid-area: vision; } .a-nums { grid-area: nums; }
+.a-tasks { grid-area: tasks; } .a-habits { grid-area: habits; }
+.a-goals { grid-area: goals; } .a-energy { grid-area: energy; }
+.a-balance { grid-area: balance; } .a-all { grid-area: all; }
+
+@media (max-width: 1250px) {
+  .dash {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "vision vision" "nums nums" "tasks habits" "goals energy" "balance all";
+  }
+}
+@media (max-width: 760px) {
+  body { grid-template-columns: 1fr; }
+  .nav { top: auto; bottom: 10px; left: 0; right: 0; margin: 0 auto; width: fit-content; height: auto; max-height: none; overflow: visible;
+    flex-direction: row; padding: 6px 10px; }
+  .avatar { width: 36px; height: 36px; font-size: 18px; margin: 0 6px 0 0; }
+  .nav-item { width: 52px; font-size: 8px; }
+  main { grid-column: 1; padding: 12px 12px 100px; }
+  main.center { display: block; min-height: 0; }
+  .dash { grid-template-columns: 1fr;
+    grid-template-areas: "vision" "nums" "tasks" "habits" "goals" "energy" "balance" "all"; }
+}
+
+/* vision */
+.a-vision { display: flex; flex-direction: column; justify-content: center; padding: 28px 28px; min-height: 196px; }
+.a-vision .sub { font-size: 14px; color: var(--muted); margin: 2px 0 14px; }
+.quote { font-family: var(--serif); font-size: clamp(22px, 2vw, 28px); font-weight: 600; margin: 0; line-height: 1.25; }
+.quote em { font-weight: 500; }
+.corner { position: absolute; top: 16px; right: 16px; }
+
+/* numbers */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+.tile {
+  text-align: left; border-radius: 14px; padding: 10px 12px 11px;
+  background: linear-gradient(165deg, var(--tile-a), var(--tile-b));
+  color: var(--ink); box-shadow: inset 0 1px 0 var(--shine), 0 8px 20px -12px var(--shadow);
+  transition: transform .15s, filter .15s; min-width: 0;
+}
+.add-tile { background: rgb(var(--hi) / .04); color: var(--muted); border: 1px dashed rgb(var(--hi) / .18); box-shadow: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; }
+.add-tile:hover { color: var(--text); }
+.tile:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.tile b { display: block; font-family: var(--serif); font-size: 26px; font-weight: 600; line-height: 1.05; }
+.tile b small { font-size: 15px; font-weight: 500; margin-left: 4px; opacity: .75; }
+.tile span { font-size: 13px; opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+@media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+
+/* tasks */
+.donut { width: 54px; height: 54px; position: relative; display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+.donut svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.big-count { font-size: 15px; margin-top: 6px; color: var(--muted); }
+.big-count b { color: var(--text); font-size: 17px; }
+.days7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin-top: 14px; }
+.daycol { display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 8px; }
+.daycol .pct { font-size: 11.5px; font-weight: 600; height: 16px; }
+.segs { display: flex; flex-direction: column-reverse; gap: 3px; width: 100%; }
+.segs i { height: 5px; border-radius: 2px; background: rgb(var(--hi) / .08); }
+.segs i.on { background: linear-gradient(90deg, var(--acc-hi), var(--acc-lo)); }
+.daycol .dn { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.daycol.today .dn { color: var(--text); font-weight: 600; }
+
+/* habits chart */
+.chart svg { width: 100%; height: auto; display: block; margin-top: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+.legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+/* goals */
+.goal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin-top: 10px; }
+.goal-area h4 { font-family: var(--serif); font-size: 19px; font-weight: 600; margin: 0; line-height: 1.1; }
+.goal-area .p { font-size: 13px; margin: 2px 0 6px; }
+.bar { height: 4px; border-radius: 4px; background: rgb(var(--hi) / .1); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--acc-lo), var(--acc-hi)); }
+.goal-area small { display: block; font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+/* energy */
+.energy-big { font-family: var(--serif); font-size: 30px; font-weight: 600; }
+.link-btn { font-size: 12.5px; color: var(--muted); text-decoration: underline dotted rgb(var(--hi) / .3); text-underline-offset: 3px; }
+.link-btn:hover { color: var(--text); }
+.ebars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; height: 170px; align-items: end; margin-top: 14px; }
+.ebar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 5px; font-size: 10.5px; color: var(--muted); }
+.ebar .col { width: 100%; max-width: 26px; border-radius: 7px; background: linear-gradient(180deg, var(--acc-hi), var(--acc-deep)); min-height: 7px; transition: height .3s; }
+.ebar .col.empty { background: rgb(var(--hi) / .08); }
+.ebar.today .col { outline: 1.5px solid rgb(var(--hi) / .75); outline-offset: 1px; }
+.foot { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+/* balance */
+.a-balance h2 { font-family: var(--serif); font-size: 30px; font-weight: 600; margin: 0 0 4px; }
+.weeks { display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; margin-top: 14px; }
+.weeks i { aspect-ratio: 1; border-radius: 4px; border: 1px solid rgb(var(--hi) / .07); background: rgb(var(--hi) / .04); }
+.weeks i.now { border: 1.5px solid rgb(var(--hi) / .85); background: transparent; }
+.weeks i.future { background: linear-gradient(160deg, var(--acc-hi), var(--acc-lo)); border-color: transparent; }
+.wlegend { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--faint); margin-top: 8px; }
+.wlegend .grad { width: 56px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, rgb(var(--hi) / .08), var(--scale)); }
+.pie { width: 100%; max-width: 330px; margin: 14px auto 0; display: block; cursor: pointer; }
+.pie text { fill: var(--ink); font-family: var(--sans); }
+.pie .pv { font-size: 17px; font-weight: 600; }
+.pie .pn { font-size: 8.5px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+.pie .light { fill: var(--text); }
+.pie .hint-t { fill: rgb(var(--tx) / .55); font-size: 12px; }
+main.center { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+.bal-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.bal-item:last-child { border-bottom: 0; }
+.bal-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 44px 30px; gap: 10px; align-items: center; }
+.bal-row output { color: var(--text); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 8px 0 0 40px; }
+.chips > span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); width: 48px; }
+.chip input { display: none; }
+.chip span { display: inline-block; font-size: 12px; padding: 4px 10px; border-radius: 20px; border: 1px solid var(--line); color: var(--muted); cursor: pointer; }
+.chip input:checked + span { background: rgb(var(--acc-2) / .2); border-color: rgb(var(--acc) / .4); color: var(--text); }
+.chips .none { font-size: 12px; color: var(--faint); }
+.bal-row input[type=color] { width: 28px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; }
+.bal-row input[type=color]::-webkit-color-swatch-wrapper { padding: 3px; }
+.bal-row input[type=color]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.bal-row input[type=color]::-moz-color-swatch { border: 0; border-radius: 5px; }
+#bal-rows { display: flex; flex-direction: column; max-height: 55vh; overflow-y: auto; }
+
+/* all habits */
+.hgroup h4 { font-family: var(--serif); font-size: 19px; font-weight: 600; margin: 16px 0 6px; padding-bottom: 7px; border-bottom: 1px solid var(--line); }
+.hgroup:first-of-type h4 { margin-top: 10px; }
+.hrow { display: grid; grid-template-columns: 20px 1fr auto 28px; align-items: center; gap: 10px; padding: 5px 0; font-size: 13.5px; }
+.hrow .ic { color: var(--muted); }
+.dots { display: flex; gap: 3px; }
+.dot { width: 9px; height: 5px; border-radius: 3px; background: rgb(var(--hi) / .14); transition: background .15s, transform .1s; }
+.dot:hover:not(:disabled) { transform: scaleY(1.5); background: rgb(var(--hi) / .35); }
+.dot.on { background: var(--acc-hi); }
+.dot:disabled { opacity: .35; cursor: default; }
+.hrow .cnt { font-size: 12px; color: var(--muted); text-align: right; }
+
+/* ---------- pages ---------- */
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 8px 0 18px; }
+.page-head h1 { font-family: var(--serif); font-size: 40px; font-weight: 600; margin: 0; line-height: 1; }
+.page-head p { margin: 6px 0 0; color: var(--muted); }
+.cols { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+.week-cols { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); align-items: start; }
+@media (min-width: 1500px) { .week-cols { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+
+.check-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgb(var(--hi) / .05); font-size: 14px; }
+.check-row:last-child { border-bottom: 0; }
+.check-row .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.check-row.done .grow { color: var(--faint); text-decoration: line-through; }
+.check {
+  width: 20px; height: 20px; border-radius: 7px; border: 1.5px solid rgb(var(--hi) / .3);
+  display: grid; place-items: center; flex: none; color: var(--ink); transition: all .15s;
+}
+.check.on { background: linear-gradient(160deg, var(--sage), var(--sage-2)); border-color: transparent; }
+.check svg { opacity: 0; }
+.check.on svg { opacity: 1; }
+.del { opacity: 0; color: var(--faint); transition: opacity .15s; }
+.check-row:hover .del, .hab-row:hover .del { opacity: 1; }
+.edit { opacity: 0; color: var(--faint); transition: opacity .15s; }
+.check-row:hover .edit, .hab-row:hover .edit, .goal-block:hover .edit, .edit:focus-visible, .del:focus-visible { opacity: 1; }
+.edit:hover { color: var(--text); }
+.name-btn { text-align: left; cursor: text; border-radius: 6px; overflow-wrap: anywhere; }
+.name-btn:hover { text-decoration: underline dotted rgb(var(--hi) / .35); text-underline-offset: 3px; }
+.acts { display: flex; gap: 2px; justify-content: flex-end; }
+.del:hover { color: var(--bad); }
+
+.inline-form { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.field {
+  flex: 1; min-width: 0; background: var(--field); border: 1px solid var(--line);
+  border-radius: 11px; padding: 9px 12px; outline: none; transition: border-color .15s;
+}
+.field:focus { border-color: rgb(var(--acc) / .5); }
+select.field { flex: none; }
+select.field option { background: var(--panel-b); color: var(--text); }
+textarea.field { width: 100%; min-height: 160px; resize: vertical; line-height: 1.55; }
+.btn { border-radius: 11px; padding: 9px 14px; font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: linear-gradient(160deg, var(--sage), var(--sage-2)); color: var(--ink); }
+.btn.ghost { border: 1px solid var(--line); color: var(--muted); }
+.btn.ghost:hover { color: var(--text); background: rgb(var(--hi) / .05); }
+.btn.danger { border: 1px solid rgb(var(--bad-rgb) / .35); color: var(--bad); }
+
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 4px; background: rgb(var(--hi) / .14); outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--sage); box-shadow: 0 0 0 4px rgb(var(--acc) / .15); cursor: pointer; }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--sage); cursor: pointer; }
+
+.icon-pick { position: relative; flex: none; }
+.icon-pick-btn { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text); height: 100%; }
+.icon-pick-btn .ic:last-child { color: var(--muted); }
+.icon-pop {
+  display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 30;
+  grid-template-columns: repeat(8, 38px); gap: 4px; padding: 8px; border-radius: 14px;
+  background: var(--pop); border: 1px solid var(--line); box-shadow: 0 20px 40px -10px var(--shadow);
+}
+.icon-pick.left .icon-pop { right: auto; left: -6px; }
+.icon-pick.open .icon-pop { display: grid; }
+.icon-pop button { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); }
+.icon-pop button:hover { background: rgb(var(--hi) / .08); color: var(--text); }
+.icon-pop button.sel { background: rgb(var(--acc-2) / .22); color: var(--text); }
+.card:has(.icon-pick.open) { z-index: 10; }
+.hab-row .icon-pick .icon-btn { width: 34px; height: 34px; margin-left: -6px; }
+.hab-row { display: grid; grid-template-columns: 28px minmax(140px, 1fr) auto 130px 64px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgb(var(--hi) / .05); font-size: 14px; }
+/* --cell sizes the 28-day habit grid and its day labels. */
+.heat { --cell: 19px; display: grid; grid-template-columns: repeat(28, var(--cell)); gap: 4px; }
+.hab-head { border-bottom: 0; padding: 6px 0 0; }
+.heat-days span { width: var(--cell); text-align: center; font-size: 11px; line-height: 1.3; color: var(--faint); }
+.heat-days span.mon { color: var(--muted); }
+.heat-days span.t { color: var(--text); font-weight: 600; }
+.heat button { width: var(--cell); height: var(--cell); border-radius: 5px; background: rgb(var(--hi) / .07); }
+.heat button.on { background: var(--sage); }
+.heat button.t { outline: 1.5px solid rgb(var(--hi) / .75); outline-offset: 1px; }
+.heat button:not(.on):hover { background: rgb(var(--hi) / .18); }
+.streak { font-size: 13px; line-height: 1.45; color: var(--muted); text-align: right; }
+.streak > span { display: block; }
+.hab-sub { font-size: 13.5px; color: var(--faint); margin-left: 8px; }
+.hab-row .name-btn { font-size: 17px; font-weight: 500; }
+.hab-group { font-family: var(--serif); font-size: 24px; font-weight: 600; margin: 0 0 2px; }
+.heat button.off, .dot.off { opacity: .3; }
+.daypick { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.daypick .chip span { padding: 6px 9px; }
+form:not(.is-days) .days-only, form:not(.is-weekly) .weekly-only { display: none; }
+.sched-note { font-size: 12px; color: var(--faint); white-space: nowrap; }
+.not-today { opacity: .45; }
+.sub-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin: 14px 0 2px; }
+.qty { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.qty .icon-btn { width: 26px; height: 26px; border: 1px solid var(--line); font-size: 15px; }
+.qty b { color: var(--text); font-weight: 600; }
+.check.ro { cursor: default; }
+.qty-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 1300px) { .heat { --cell: 16px; gap: 3px; } }
+@media (max-width: 1050px) { .heat { grid-template-columns: repeat(14, var(--cell)); } }
+
+.goal-block { padding: 12px 0 10px; border-bottom: 1px solid rgb(var(--hi) / .06); }
+.goal-block:last-child { border-bottom: 0; padding-bottom: 0; }
+.goal-block:hover .del { opacity: 1; }
+.goal-block .gt { font-size: 14.5px; font-weight: 500; overflow-wrap: anywhere; }
+.goal-block .pv { font-size: 12.5px; color: var(--muted); }
+.goal-block .bar { height: 3px; margin: 8px 0 4px; }
+.goal-block .check-row { font-size: 13.5px; padding: 5px 0; }
+.goal-block .inline-form { margin-top: 6px; }
+.goal-block .inline-form .field { padding: 6px 10px; font-size: 13px; }
+.counter { margin-top: 6px; }
+.counter .icon-btn { border: 1px solid var(--line); font-size: 16px; }
+.count-val { font-family: var(--serif); font-size: 20px; font-weight: 600; padding: 0 4px; border-radius: 8px; }
+.count-val:not(:disabled):hover { background: rgb(var(--hi) / .06); }
+.count-val:disabled { cursor: default; }
+.count-val span { font-family: var(--sans); font-size: 13px; font-weight: 400; }
+form:not(.is-counter) .counter-only { display: none; }
+
+.empty { color: var(--faint); font-size: 13.5px; padding: 10px 0; }
+
+
+/* ---------- money ---------- */
+.mstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.mstat b { display: block; font-family: var(--serif); font-size: 32px; font-weight: 600; line-height: 1.1; margin-top: 6px; overflow-wrap: anywhere; }
+.mstat > span { font-size: 12.5px; }
+.mstat b.in, .tx-amt.in { color: var(--good); }
+.mstat b.out, .over-txt { color: var(--bad); }
+.money-cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.stack { display: grid; gap: 14px; }
+@media (max-width: 1000px) { .money-cols { grid-template-columns: 1fr; } .mstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cdot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.tx-row { font-size: 14.5px; }
+.tx-date { width: 50px; flex: none; color: var(--faint); font-size: 12.5px; }
+.tx-amt { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 500; }
+.cat-row { padding: 9px 0 7px; }
+.cat-row:hover .edit { opacity: 1; }
+.cat-name { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-row .bar { height: 5px; margin-top: 7px; }
+.cat-left { margin: 4px 0 0; font-size: 12px; color: var(--faint); }
+.inc-row { padding: 5px 0; font-size: 14px; }
+.mlegend { font-size: 12px; color: var(--faint); display: flex; align-items: center; gap: 5px; }
+.mlegend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-left: 6px; }
+.mchart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; height: 150px; margin-top: 12px; }
+.mchart .m { display: flex; flex-direction: column; align-items: stretch; gap: 6px; height: 100%; border-radius: 10px; padding: 6px 0 4px; }
+.mchart .m:hover, .mchart .m.cur { background: rgb(var(--hi) / .05); }
+.mchart .bars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 3px; min-height: 0; }
+.mchart .bars i { width: 11px; min-height: 2px; border-radius: 4px 4px 2px 2px; }
+.mchart .mlabel { font-size: 12px; color: var(--faint); text-align: center; }
+.mchart .m.cur .mlabel { color: var(--text); font-weight: 600; }
+.mchart i.in, .mlegend i.in { background: var(--good); }
+.mchart i.out, .mlegend i.out { background: var(--bad); }
+
+/* ---------- modal ---------- */
+.modal { position: fixed; inset: 0; background: var(--backdrop); display: none; place-items: center; z-index: 50; padding: 20px; }
+.modal.open { display: grid; }
+.modal-card { width: min(500px, 100%); border-radius: 22px; padding: 20px 22px; background: var(--modal); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.modal-head h3 { font-family: var(--serif); font-size: 22px; font-weight: 600; margin: 0; }
+.modal-body { display: flex; flex-direction: column; gap: 12px; }
+.modal-body label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+/* Inputs (esp. type=number) have an intrinsic min width; let them shrink to their column. */
+.modal-body .field { width: 100%; min-width: 0; }
+.modal-body .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.field::placeholder { color: var(--faint); font-style: italic; }
+.modal-body .rng { display: grid; grid-template-columns: 90px 1fr 40px; align-items: center; gap: 10px; font-size: 13.5px; color: var(--text); }
+.modal-body output { text-align: right; color: var(--muted); font-size: 13px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.hint { font-size: 12px; color: var(--faint); margin: 0; }
+.sync-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); display: inline-block; flex: none; }
+.sync-dot.busy { background: #e9c46a; }
+.sync-dot.err { background: var(--bad); }
+.avatar .sync-dot { position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px; border: 2px solid var(--panel-b); }
+
+.theme-pick { display: flex; gap: 8px; flex-wrap: wrap; }
+.theme-opt { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 12px; border: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.theme-opt:hover { color: var(--text); background: rgb(var(--hi) / .05); }
+.theme-opt.sel { color: var(--text); border-color: rgb(var(--acc) / .7); background: rgb(var(--acc-2) / .14); }
+.theme-opt .sw { display: flex; border-radius: 8px; overflow: hidden; border: 1px solid rgb(var(--hi) / .15); }
+.theme-opt .sw i { width: 14px; height: 24px; }
+.sync-box { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.sync-box .label { margin: 0; }
+.sync-line { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+/* ---------- phones ---------- */
+html { -webkit-tap-highlight-color: transparent; }
+.narrow-only { display: none; }
+/* Touch screens have no hover: keep edit/delete visible. */
+@media (hover: none) { .edit, .del { opacity: .5; } }
+@media (max-width: 760px) {
+  .nav { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; justify-content: space-between; gap: 2px; padding: 5px 6px; border-radius: 22px; }
+  .avatar { width: 34px; height: 34px; font-size: 17px; margin: 0 2px 0 0; flex: none; }
+  .nav-item { flex: 1; width: auto; min-width: 0; padding: 8px 0 6px; font-size: 8.5px; letter-spacing: .06em; }
+  main { padding: calc(12px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom)); }
+  .page-head { margin: 4px 0 14px; }
+  .page-head h1 { font-size: 34px; }
+  .card { padding: 16px 16px; border-radius: 20px; }
+  /* 16px stops iPhones from zooming into a field when it's tapped */
+  .field, input, select, textarea { font-size: 16px; }
+  .check { width: 24px; height: 24px; border-radius: 8px; }
+  .check-row { padding: 9px 0; gap: 12px; font-size: 15px; }
+  .icon-btn { width: 34px; height: 34px; }
+  .btn { padding: 11px 16px; font-size: 14.5px; }
+  .icon-pop { grid-template-columns: repeat(6, 42px); }
+  .icon-pop button { width: 42px; height: 42px; }
+  /* dialogs become bottom sheets */
+  .modal { place-items: end center; padding: 0; }
+  .modal-card { width: 100%; max-height: 92vh; overflow-y: auto; border-radius: 22px 22px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  /* habits: name on top, the last 14 days underneath, streak below */
+  .hab-row { grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-areas: "ic name acts" "heat heat heat" "streak streak streak"; gap: 8px 10px; padding: 14px 0; }
+  .hab-row > :nth-child(1) { grid-area: ic; }
+  .hab-row > :nth-child(2) { grid-area: name; min-width: 0; }
+  .hab-row > :nth-child(3) { grid-area: heat; }
+  .hab-row > :nth-child(4) { grid-area: streak; }
+  .hab-row > :nth-child(5) { grid-area: acts; }
+  .hab-head { padding: 4px 0 0; }
+  .hab-head > :not(:nth-child(3)) { display: none; }
+  .hab-head { grid-template-areas: "heat"; grid-template-columns: 1fr; }
+  .heat, .heat-days { grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; }
+  .heat .old { display: none; }
+  .heat button { width: auto; height: auto; aspect-ratio: 1; border-radius: 6px; }
+  .heat-days span { width: auto; font-size: 10.5px; }
+  .hab-row .name-btn { font-size: 16px; }
+  .hab-sub { display: block; margin: 2px 0 0; font-size: 12.5px; }
+  .streak { text-align: left; font-size: 12.5px; }
+  .streak > span { display: inline; }
+  .streak > span + span::before { content: " · "; }
+  .hab-group { font-size: 22px; }
+  /* money */
+  .mstats { gap: 10px; }
+  .mstat b { font-size: 23px; }
+  .tx-row .hab-sub { display: block; margin: 1px 0 0; }
+  .tx-date { width: 44px; font-size: 12px; }
+  .tx-row .edit { display: none; } /* tapping the transaction edits it */
+  .wide-only { display: none; }
+  .narrow-only { display: inline; }
+  .money-cols, .stack { gap: 10px; }
+}
+</style>
+</head>
+<body>
+  <aside id="nav" class="nav glass"></aside>
+  <main id="main"></main>
+  <div id="modal" class="modal" aria-hidden="true"></div>
+  <script>
+'use strict';
+
+/* ================= helpers ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = n => Number(n || 0).toLocaleString('en-US');
+const avg = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const startOfWeek = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const TODAY = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
+const TODAY_ISO = iso(TODAY);
+const YEAR = TODAY.getFullYear();
+const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const weekDays = (off = 0) => { const s = addDays(startOfWeek(TODAY), off * 7); return DAY.map((_, i) => addDays(s, i)); };
+const isFuture = s => s > TODAY_ISO;
+
+/* ================= icons ================= */
+const ICONS = {
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  list: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12h4M3 18h4"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  dumbbell: '<path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/>',
+  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  droplet: '<path d="M12 2.7l5.7 5.6a8 8 0 1 1-11.4 0z"/>',
+  bookopen: '<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
+  lang: '<path d="M4 5h8M8 3v2M5 11c2-1 4-3 5-6M6 7c1 2 3 4 5 5M13 21l4-9 4 9M14.5 18h5"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  wallet: '<rect x="2" y="6" width="20" height="14" rx="2"/><path d="M16 14h2M2 10h20"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  pill: '<path d="M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
+  leaf: '<path d="M11 20A7 7 0 0 1 4 13c0-6 6-9 16-9 0 10-3 16-9 16z"/><path d="M4 20c4-4 7-6 11-9"/>',
+  heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  star: '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  left: '<path d="M15 18l-6-6 6-6"/>',
+  right: '<path d="M9 18l6-6-6-6"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  dot: '<circle cx="12" cy="12" r="3"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  coffee: '<path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+  smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  brush: '<path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
+  headphones: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/>',
+  bulb: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',
+  brain: '<path d="M12 5a3 3 0 1 0-6 .1 4 4 0 0 0-2.5 5.8 4 4 0 0 0 .6 6.6A4 4 0 1 0 12 18z"/><path d="M12 5a3 3 0 1 1 6 .1 4 4 0 0 1 2.5 5.8 4 4 0 0 1-.6 6.6A4 4 0 1 1 12 18z"/><path d="M12 5v13"/>',
+  grad: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6"/>',
+  hanzi: '<rect x="4.5" y="7" width="15" height="8" rx="1"/><path d="M12 2.5v19"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/>',
+  notebook: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M2 6h4M2 10h4M2 14h4M2 18h4M9 7h7M9 11h5"/>',
+  code: '<path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>',
+  pray: '<path d="M12 3v12"/><path d="M12 3c-1.3 0-2.1 1-2.5 2.4L8 11l-3.2 3.2v4.3L8 21.5h4"/><path d="M12 3c1.3 0 2.1 1 2.5 2.4L16 11l3.2 3.2v4.3L16 21.5h-4"/>',
+  cross: '<path d="M12 2.5v19M6.5 8h11"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  wind: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+  glass: '<path d="M5 3h14l-1.6 17.2a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8z"/><path d="M5.6 9h12.8"/>',
+  apple: '<path d="M12 20.9c1.5 0 2.8 1.1 4 1.1 3 0 6-8 6-12.2A4.9 4.9 0 0 0 17 5c-2.2 0-4 1.4-5 2-1-.6-2.8-2-5-2a4.9 4.9 0 0 0-5 4.8C2 14 5 22 8 22c1.3 0 2.5-1.1 4-1.1z"/><path d="M10 2c1 .5 2 2 2 5"/>',
+  utensils: '<path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/>',
+  bed: '<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',
+  bike: '<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
+  mountain: '<path d="M8 3l4 8 5-5 5 15H2z"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  home: '<path d="M3 10l9-7 9 7v11a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  sprout: '<path d="M7 20h10M12 20v-9"/><path d="M12 11c0-3.5-2.5-6-7-6 0 3.5 2.5 6 7 6zM12 11c0-3 2-5.5 6.5-5.5 0 3-2 5.5-6.5 5.5z"/>',
+};
+const HABIT_ICONS = [
+  'dumbbell', 'activity', 'bike', 'mountain', 'heart', 'pill', 'droplet', 'glass', 'apple', 'utensils', 'leaf', 'moon', 'bed', 'ban', 'phone', 'bookopen', 'notebook', 'pen', 'lang', 'hanzi', 'headphones', 'mic', 'bulb', 'brain', 'grad', 'globe', 'code', 'pray', 'cross', 'flame', 'wind', 'sun', 'star', 'smile', 'wallet', 'briefcase', 'clock', 'home', 'users', 'sprout', 'coffee', 'music', 'camera', 'brush'];
+// Icon picker: a grid of real icon previews. With habitId it changes that habit's icon directly.
+const iconPicker = (current, habitId = '') => `<div class="icon-pick ${habitId ? 'left' : ''}" ${habitId ? `data-habit="${habitId}"` : ''}>
+  ${habitId ? '' : `<input type="hidden" name="icon" value="${current}">`}
+  <button type="button" class="${habitId ? 'icon-btn' : 'field icon-pick-btn'}" data-act="icon-toggle" title="Choose icon">
+    <span class="cur">${icon(current, habitId ? 21 : 18)}</span>${habitId ? '' : icon('chevron', 14)}</button>
+  <div class="icon-pop">${HABIT_ICONS.map(i => `<button type="button" class="${i === current ? 'sel' : ''}" data-act="icon-choose" data-icon="${i}" title="${i}">${icon(i, 18)}</button>`).join('')}</div>
+</div>`;
+const icon = (n, s = 16, w = 1.7) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ICONS.dot}</svg>`;
+const THEMES = { sage: { name: 'Sage', meta: '#161c1b', swatch: ['#0e1312', '#d6e3d0', '#a9cf9f'] },
+  blush: { name: 'Blush', meta: '#ffe5d9', swatch: ['#ffe5d9', '#f4acb7', '#9d8189'] } };
+const theme = () => (THEMES[state?.profile?.theme] ? state.profile.theme : 'sage');
+// Group colours are also used as text, so the light theme gets deeper tones.
+const GROUP_PALETTES = { sage: ['#a9cf9f', '#86a9ea', '#e9c46a', '#d9a3c8', '#ef8f6e', '#8fd3cf'],
+  blush: ['#b0566c', '#6f7fae', '#a07434', '#5f8a70', '#8c6378', '#4f8a8f'] };
+const groupPalette = () => GROUP_PALETTES[theme()];
+function applyTheme() {
+  document.documentElement.dataset.theme = theme();
+  document.getElementById('theme-color')?.setAttribute('content', THEMES[theme()].meta);
+}
+
+/* ================= state ================= */
+const STORE = 'project-you-v1'; // storage key kept from the old name so saved data stays
+let state = load();
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE));
+    if (s && (s.version === 1 || s.version === 2)) return migrate(s);
+  } catch { /* fall through to an empty tracker */ }
+  return emptyState();
+}
+// v1 stored hand-set percentages; v2 derives them from completed milestones, counters and habits.
+function migrate(s) {
+  delete s.journal;
+  if (s.vision && s.vision.title === 'Project You — Vision') s.vision.title = '1% better — Vision';
+  (s.numbers || []).forEach(n => { if (!n.suffix && /^\p{L}{2,}$/u.test(n.prefix || '')) { n.suffix = n.prefix; n.prefix = ''; } });
+  s.money = Object.assign({ currency: '$', tx: [], budgets: {} }, s.money);
+  if (s.version === 1) {
+    s.goals = (s.goals || []).map(g => ({ id: g.id, area: g.area, title: g.title, kind: 'steps', steps: [], done: g.progress >= 100 }));
+    const gAreas = [...new Set(s.goals.map(g => g.area))], hGroups = [...new Set((s.habits || []).map(h => h.group))];
+    const match = (list, n) => list.filter(x => x.toLowerCase() === String(n).toLowerCase());
+    s.balance = (s.balance || []).map(b => ({ name: b.name, color: b.color, goalAreas: match(gAreas, b.name), habitGroups: match(hGroups, b.name) }));
+    s.version = 2;
+  }
+  return s;
+}
+function save() { localStorage.setItem(STORE, JSON.stringify(state)); scheduleSync(); }
+function commit() { save(); render(); }
+
+function emptyState() {
+  return {
+    version: 2,
+    profile: { name: 'You' },
+    vision: { title: '1% better — Vision', subtitle: 'You are your greatest project', quote: '' },
+    numbers: [], habits: [], tasks: [], energy: {}, goals: [], balance: [],
+    money: { currency: '$', tx: [], budgets: {} },
+  };
+}
+
+/* ================= derived data ================= */
+const groups = () => [...new Set(state.habits.map(h => h.group))];
+const groupColor = g => groupPalette()[groups().indexOf(g) % groupPalette().length];
+// Habits are either yes/no (log[date] = true) or amount-based (kind 'count': log[date] = number, done once it reaches target).
+const isQty = h => h.kind === 'count';
+const qtyStep = h => h.step || Math.max(1, Math.round((h.target || 4) / 4));
+const qtyOn = (h, s) => { const v = h.log[s]; return v === true ? (h.target || 1) : (+v || 0); };
+const doneOn = (h, s) => (isQty(h) ? qtyOn(h, s) >= h.target : !!h.log[s]);
+const fracOn = (h, s) => (isQty(h) ? Math.min(1, qtyOn(h, s) / h.target) : (h.log[s] ? 1 : 0));
+const yearKeys = h => Object.keys(h.log).filter(k => k.startsWith(String(YEAR)));
+const habitYearCount = h => yearKeys(h).filter(k => doneOn(h, k)).length;
+const habitYearTotal = h => yearKeys(h).reduce((sum, k) => sum + qtyOn(h, k), 0);
+const habitValue = (id, total) => { if (String(id).startsWith('money:')) return moneyYear(id.slice(6)); const h = state.habits.find(x => x.id === id); return h ? (total && isQty(h) ? habitYearTotal(h) : habitYearCount(h)) : 0; };
+const qtyLabel = (h, s) => `${fmt(qtyOn(h, s))} / ${fmt(h.target)} ${esc(h.unit || '')}`.trim();
+// <option>s for "count this from a habit": days done, or (amount habits) the year's total.
+const habitSourceOptions = (id, total) => state.habits.map(h =>
+  `<option value="${h.id}" ${id === h.id && !total ? 'selected' : ''}>${esc(h.name)} — days done in ${YEAR}</option>` +
+  (isQty(h) ? `<option value="${h.id}|total" ${id === h.id && total ? 'selected' : ''}>${esc(h.name)} — total ${esc(h.unit || 'amount')} in ${YEAR}</option>` : '')).join('') +
+  [['saved', 'saved'], ['income', 'earned'], ['spent', 'spent']].map(([k, w]) => `<option value="money:${k}" ${id === 'money:' + k ? 'selected' : ''}>Money — ${w} in ${YEAR}</option>`).join('');
+const parseSource = v => { const [id, mode] = String(v || '').split('|'); return { habit: id || undefined, habitTotal: mode === 'total' || undefined }; };
+// Partial fill for amount habits that are started but not finished.
+const partialStyle = (h, s) => { const f = fracOn(h, s); return f > 0 && f < 1 ? `style="background:color-mix(in srgb, var(--sage) ${Math.round(f * 75) + 15}%, rgb(var(--hi) / .07))"` : ''; };
+// Schedules: daily (default) | { type: 'days', days: [0..6, Mon=0] } | { type: 'weekly', times: N }.
+const dow = s => (parseISO(s).getDay() + 6) % 7;
+const sched = h => h.schedule || { type: 'daily' };
+const isWeekly = h => sched(h).type === 'weekly';
+const dueOn = (h, s) => { const c = sched(h); return c.type !== 'days' || c.days.includes(dow(s)); };
+const weekGoal = h => { const c = sched(h); return c.type === 'weekly' ? c.times : c.type === 'days' ? c.days.length : 7; };
+const weekDone = (h, off = 0) => weekDays(off).filter(d => doneOn(h, iso(d))).length;
+const schedLabel = h => { const c = sched(h); return c.type === 'weekly' ? `${c.times}×/week` : c.type === 'days' ? c.days.map(i => DAY[i]).join(' · ') : ''; };
+// Share of what was due between two dates (inclusive, never past today); null when nothing was due.
+function habitRate(h, from, to) {
+  if (to > TODAY) to = TODAY;
+  let sum = 0, due = 0, n = 0;
+  for (let d = new Date(from); d <= to; d = addDays(d, 1)) {
+    const s = iso(d); n++;
+    if (isWeekly(h)) sum += fracOn(h, s);
+    else if (dueOn(h, s)) { due++; sum += fracOn(h, s); }
+  }
+  if (!n) return null;
+  if (isWeekly(h)) return Math.min(1, sum / ((sched(h).times * n) / 7));
+  return due ? sum / due : null;
+}
+const avgRate = (hs, from, to) => { const r = hs.map(h => habitRate(h, from, to)).filter(v => v != null); return r.length ? avg(r) : null; };
+const dayChips = (sel = []) => `<span class="daypick">${DAY.map((d, i) => `<label class="chip"><input type="checkbox" name="days" value="${i}" ${sel.includes(i) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</span>`;
+const schedFields = h => `
+  <select class="field" name="sched" data-input="sched" title="How often">
+    <option value="daily">Every day</option>
+    <option value="days" ${sched(h).type === 'days' ? 'selected' : ''}>Some days</option>
+    <option value="weekly" ${isWeekly(h) ? 'selected' : ''}>× per week</option></select>`;
+function readSchedule(fd) {
+  const t = fd.get('sched');
+  if (t === 'days') { const days = fd.getAll('days').map(Number).sort(); return days.length && days.length < 7 ? { type: 'days', days } : undefined; }
+  if (t === 'weekly') return { type: 'weekly', times: clamp(Math.round(+fd.get('times') || 1), 1, 7) };
+  return undefined;
+}
+const cellTitle = (h, s) => (isQty(h) ? `${s}: ${qtyLabel(h, s)}` : s);
+const goalCount = g => {
+  return g.habit ? habitValue(g.habit, g.habitTotal) : g.current || 0;
+};
+function goalProgress(g) {
+  if (g.kind === 'count') return g.target > 0 ? Math.min(100, (goalCount(g) / g.target) * 100) : 0;
+  if (!g.steps.length) return g.done ? 100 : 0;
+  return (g.steps.filter(s => s.done).length / g.steps.length) * 100;
+}
+const goalAreaList = () => [...new Set(state.goals.map(g => g.area))];
+const areaProgress = a => { const gs = state.goals.filter(g => g.area === a); return gs.length ? avg(gs.map(goalProgress)) : null; };
+// Share of a habit group's check-ins done over the last 28 days.
+function groupRate(group) {
+  const hs = state.habits.filter(h => h.group === group);
+  if (!hs.length) return null;
+  const r = avgRate(hs, addDays(TODAY, -27), TODAY);
+  return r == null ? null : r * 100;
+}
+function balanceValue(b) {
+  const parts = [...(b.goalAreas || []).map(areaProgress), ...(b.habitGroups || []).map(groupRate)].filter(v => v != null);
+  return parts.length ? Math.round(avg(parts)) : 0;
+}
+const numberValue = n => {
+  if (n.habit) return habitValue(n.habit, n.habitTotal);
+  return n.value || 0;
+};
+const tasksOn = s => state.tasks.filter(t => t.date === s);
+// Daily / some-days habits: consecutive due days done (non-due days are skipped). Weekly: consecutive weeks hitting the goal.
+function streak(h) {
+  if (isWeekly(h)) {
+    let off = weekDone(h, 0) >= sched(h).times ? 0 : -1, n = 0;
+    while (n < 520 && weekDone(h, off) >= sched(h).times) { n++; off--; }
+    return n;
+  }
+  let d = doneOn(h, TODAY_ISO) ? TODAY : addDays(TODAY, -1), n = 0;
+  for (let i = 0; i < 3660; i++, d = addDays(d, -1)) {
+    const s = iso(d);
+    if (!dueOn(h, s)) continue;
+    if (doneOn(h, s)) n++; else break;
+  }
+  return n;
+}
+const streakLabel = h => `${streak(h)}${isWeekly(h) ? 'w' : 'd'} streak`;
+function yearWeeks() {
+  const first = startOfWeek(new Date(YEAR, 0, 1));
+  const last = startOfWeek(new Date(YEAR, 11, 31));
+  const total = Math.round((last - first) / 6048e5) + 1;
+  const current = Math.round((startOfWeek(TODAY) - first) / 6048e5);
+  const rates = [];
+  for (let w = 0; w < total; w++) {
+    const ws = addDays(first, w * 7);
+    rates.push(w > current ? 0 : avgRate(state.habits, ws, addDays(ws, 6)) || 0);
+  }
+  return { total, current, rates };
+}
+const renderQuote = q => esc(q).replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+/* ================= money ================= */
+// Transactions: { id, date, type: 'in' | 'out', amount (> 0), category, note }. Budgets: { category: monthly limit }.
+// Currency goes before ($1,200) or after (1,200 FCFA); letter codes default to after.
+const curAfter = () => state.money.currencyPos ? state.money.currencyPos === 'after' : /^\p{L}{2,}$/u.test(state.money.currency || '');
+const cur = n => {
+  const a = Math.abs(n), c = state.money.currency || '', num = a.toLocaleString('en-US', { minimumFractionDigits: a % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  return (n < 0 ? '−' : '') + (!c ? num : curAfter() ? `${num} ${c}` : c + num);
+};
+const monthKey = (off = 0) => { const d = new Date(YEAR, TODAY.getMonth() + off, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const monthName = (mk, long = true) => { const [y, m] = mk.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-US', long ? { month: 'long', year: 'numeric' } : { month: 'short' }); };
+const monthOffsetOf = s => { const [y, m] = s.split('-').map(Number); return (y - YEAR) * 12 + (m - 1 - TODAY.getMonth()); };
+const txIn = prefix => state.money.tx.filter(t => t.date.startsWith(prefix));
+const sumOf = (list, type) => list.filter(t => t.type === type).reduce((a, t) => a + t.amount, 0);
+const moneyCats = type => [...new Set(state.money.tx.filter(t => !type || t.type === type).map(t => t.category).concat(type === 'in' ? [] : Object.keys(state.money.budgets)))].sort();
+const catColor = c => BAL_COLORS[Math.max(0, moneyCats().indexOf(c)) % BAL_COLORS.length];
+function moneyYear(k) {
+  const list = txIn(String(YEAR)), i = sumOf(list, 'in'), o = sumOf(list, 'out');
+  return Math.round((k === 'income' ? i : k === 'spent' ? o : i - o) * 100) / 100;
+}
+const txFields = t => `
+  <div class="row"><label style="flex:0 0 130px">Type<select class="field" name="type" style="width:100%"><option value="out">Expense</option><option value="in" ${t.type === 'in' ? 'selected' : ''}>Income</option></select></label>
+    <label style="flex:1">Amount<input class="field" name="amount" type="number" min="0" step="any" value="${t.amount ?? ''}" required></label></div>
+  <div class="row"><label style="flex:1">Category<input class="field" name="category" value="${esc(t.category || '')}" list="edit-cat-list" required autocomplete="off"></label>
+    <label style="flex:0 0 160px">Date<input class="field" name="date" type="date" value="${t.date}" required></label></div>
+  <datalist id="edit-cat-list">${moneyCats().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+  <label>Note<input class="field" name="note" value="${esc(t.note || '')}" placeholder="optional" autocomplete="off"></label>`;
+function readTx(fd, t) {
+  const amount = Math.round(Math.abs(+fd.get('amount') || 0) * 100) / 100;
+  if (!amount) return null;
+  return Object.assign(t, { type: fd.get('type') === 'in' ? 'in' : 'out', amount, category: String(fd.get('category')).trim() || 'Other', note: String(fd.get('note') || '').trim(), date: fd.get('date') || TODAY_ISO });
+}
+const txRow = t => `<div class="check-row tx-row">
+    <span class="tx-date">${parseISO(t.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+    <span class="cdot" style="background:${t.type === 'in' ? 'var(--good)' : catColor(t.category)}"></span>
+    <span class="grow"><button class="name-btn" data-act="edit-tx" data-id="${t.id}" title="Edit">${esc(t.note || t.category)}</button>${t.note ? `<span class="hab-sub">${esc(t.category)}</span>` : ''}</span>
+    <span class="tx-amt ${t.type}">${t.type === 'in' ? '+' : '−'}${cur(t.amount)}</span>
+    <span class="acts"><button class="icon-btn edit" data-act="edit-tx" data-id="${t.id}" title="Edit">${icon('pen', 13)}</button>
+    <button class="icon-btn del" data-act="del-tx" data-id="${t.id}" title="Delete">${icon('x', 14)}</button></span></div>`;
+let monthOffset = 0;
+
+/* ================= nav ================= */
+const VIEWS = [['vision', 'eye', 'Vision'], ['today', 'calendar', 'Today'], ['habits', 'chart', 'Habits'], ['todo', 'list', 'To-do'], ['goals', 'target', 'Goals'], ['money', 'wallet', 'Money']];
+let view = VIEWS.some(v => v[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'vision';
+let weekOffset = 0;
+
+function renderNav() {
+  const initial = (state.profile.name || 'Y').trim().charAt(0).toUpperCase() || 'Y';
+  $('#nav').innerHTML = `<button class="avatar" data-act="settings" title="Settings${syncCfg().token ? ' · ' + syncLabel() : ''}">${esc(initial)}${syncCfg().token ? `<i class="sync-dot ${sync.status}"></i>` : ''}</button>` +
+    VIEWS.map(([id, ic, name]) => `<button class="nav-item ${view === id ? 'active' : ''}" data-act="nav" data-view="${id}">${icon(ic, 18)}<span>${name}</span></button>`).join('');
+}
+
+/* ================= dashboard cards ================= */
+function cardVision() {
+  const v = state.vision;
+  return `<section class="card a-vision">
+    <button class="icon-btn corner" data-act="edit-vision" title="Edit vision">${icon('pen', 15)}</button>
+    <p class="label">${esc(v.title)}</p>
+    <p class="sub">${esc(v.subtitle)}</p>
+    ${v.quote.trim() ? `<p class="quote">${renderQuote(v.quote)}</p>` : '<button class="quote faint" data-act="edit-vision" style="text-align:left">Write your vision…</button>'}
+  </section>`;
+}
+
+function cardNumbers() {
+  return `<section class="card a-nums">
+    <p class="label">${YEAR} in numbers</p>
+    <div class="tiles">${state.numbers.map((n, i) => `
+      <button class="tile" data-act="edit-number" data-i="${i}" title="${n.habit ? 'Linked to a habit — click to edit' : 'Click to edit'}">
+        <b>${esc(n.prefix || '')}${fmt(numberValue(n))}${n.suffix ? `<small>${esc(n.suffix)}</small>` : ''}</b><span>${esc(n.label)}</span>
+      </button>`).join('')}
+      ${state.numbers.length < 8 ? `<button class="tile add-tile" data-act="add-number" title="Add a number">${icon('plus', 18)}<span>Add number</span></button>` : ''}
+    </div>
+  </section>`;
+}
+
+function donut(pct, size = 54) {
+  const r = 22, c = 2 * Math.PI * r;
+  return `<div class="donut" style="width:${size}px;height:${size}px"><svg viewBox="0 0 54 54">
+    <circle cx="27" cy="27" r="${r}" fill="none" stroke-width="6" style="stroke:rgb(var(--hi) / .1)"/>
+    <circle cx="27" cy="27" r="${r}" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c * pct) / 100} ${c}" style="stroke:var(--sage)"/>
+  </svg>${Math.round(pct)}%</div>`;
+}
+
+function cardTasks() {
+  const days = weekDays();
+  const all = days.flatMap(d => tasksOn(iso(d)));
+  const done = all.filter(t => t.done).length;
+  const pct = all.length ? (done / all.length) * 100 : 0;
+  return `<section class="card a-tasks">
+    <div class="row between" style="align-items:flex-start">
+      <div><p class="label">Tasks this week</p><div class="big-count"><b>${done}</b> of ${all.length} done</div></div>
+      ${donut(pct)}
+    </div>
+    <div class="days7">${days.map((d, i) => {
+      const s = iso(d), ts = tasksOn(s), dn = ts.filter(t => t.done).length;
+      const lit = ts.length ? Math.round((dn / ts.length) * 10) : 0;
+      return `<button class="daycol ${s === TODAY_ISO ? 'today' : ''}" data-act="nav" data-view="todo" title="${ts.length ? `${dn}/${ts.length} done` : 'No tasks'}">
+        <span class="pct">${ts.length && !isFuture(s) ? Math.round((dn / ts.length) * 100) + '%' : '<span class="faint">–</span>'}</span>
+        <span class="segs">${Array.from({ length: 10 }, (_, k) => `<i class="${k < lit ? 'on' : ''}"></i>`).join('')}</span>
+        <span class="dn">${DAY[i]}</span></button>`;
+    }).join('')}</div>
+  </section>`;
+}
+
+function smoothPath(pts) {
+  if (!pts.length) return '';
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1} ${c2} ${p2}`;
+  }
+  return d;
+}
+
+function cardHabitsChart() {
+  const W = 320, H = 170, L = 26, R = 8, T = 10, B = 24;
+  const days = weekDays();
+  const x = i => L + (i * (W - L - R)) / 6;
+  const y = p => T + (1 - p) * (H - T - B);
+  const upto = days.filter(d => iso(d) <= TODAY_ISO).length;
+  let defs = '', paths = '';
+  groups().forEach((g, gi) => {
+    const hs = state.habits.filter(h => h.group === g);
+    // Per day: average of habits due that day; weekly habits show progress toward the week's goal so far.
+    const pts = days.slice(0, upto).map((d, i) => {
+      const s = iso(d);
+      const vals = hs.map(h => isWeekly(h)
+        ? Math.min(1, days.slice(0, i + 1).filter(x2 => doneOn(h, iso(x2))).length / sched(h).times)
+        : dueOn(h, s) ? fracOn(h, s) : null).filter(v => v != null);
+      return vals.length ? [x(i), y(avg(vals))] : null;
+    }).filter(Boolean);
+    const c = groupColor(g);
+    defs += `<linearGradient id="hg${gi}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`;
+    if (pts.length === 1) {
+      paths += `<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="3.5" fill="${c}"/>`;
+    } else if (pts.length > 1) {
+      const line = smoothPath(pts);
+      paths += `<path d="${line} L${pts[pts.length - 1][0]},${y(0)} L${pts[0][0]},${y(0)} Z" fill="url(#hg${gi})"/>`;
+      paths += `<path d="${line}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+    }
+  });
+  const grid = [0, 0.5, 1].map(p => `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" style="stroke:rgb(var(--hi) / .08)"/><text x="${L - 6}" y="${y(p) + 3}" text-anchor="end" font-size="8.5" style="fill:rgb(var(--tx) / .35)">${p * 100}</text>`).join('');
+  const labels = days.map((d, i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="9.5" style="fill:${iso(d) === TODAY_ISO ? 'var(--text)' : 'rgb(var(--tx) / .45)'}">${DAY[i].slice(0, 2)}</text>`).join('');
+  return `<section class="card a-habits chart">
+    <div class="row between"><p class="label">Habits this week</p><button class="icon-btn" data-act="nav" data-view="habits" title="Open habits">${icon('arrow', 15)}</button></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Habit completion by group this week"><defs>${defs}</defs>${grid}${paths}${labels}</svg>
+    <div class="legend">${groups().map(g => `<span><i style="background:${groupColor(g)}"></i>${esc(g)}</span>`).join('')}</div>
+  </section>`;
+}
+
+function goalAreas() {
+  const areas = [...new Set(state.goals.map(g => g.area))];
+  return areas.map(a => {
+    const gs = state.goals.filter(g => g.area === a);
+    return { area: a, count: gs.length, pct: Math.round(avg(gs.map(goalProgress))) };
+  });
+}
+
+function cardGoals() {
+  return `<section class="card a-goals">
+    <div class="row between"><p class="label">Goals of the year</p><button class="icon-btn" data-act="nav" data-view="goals" title="Open goals">${icon('arrow', 16)}</button></div>
+    <div class="goal-grid">${goalAreas().map(a => `
+      <div class="goal-area"><h4>${esc(a.area)}</h4><div class="p">${a.pct}%</div>
+        <div class="bar"><i style="width:${a.pct}%"></i></div><small>${a.count} goal${a.count === 1 ? '' : 's'}</small></div>`).join('') || '<p class="empty">No goals yet.</p>'}
+    </div>
+  </section>`;
+}
+
+function energyStats() {
+  const week = weekDays().map(d => state.energy[iso(d)]).filter(v => v != null);
+  const ten = Array.from({ length: 10 }, (_, i) => state.energy[iso(addDays(TODAY, -i))]).filter(v => v != null);
+  return { week: Math.round(avg(week)), ten: Math.round(avg(ten)) };
+}
+
+function cardEnergy() {
+  const today = state.energy[TODAY_ISO];
+  const st = energyStats();
+  return `<section class="card a-energy">
+    <p class="label">Energy</p>
+    <div class="row" style="margin-top:8px;align-items:baseline">
+      <span class="energy-big">${today != null ? today + '%' : '—'}</span>
+      <button class="link-btn" data-act="edit-energy">How much is in you today?</button>
+    </div>
+    <div class="ebars">${weekDays().map((d, i) => {
+      const s = iso(d), v = state.energy[s];
+      return `<div class="ebar ${s === TODAY_ISO ? 'today' : ''}"><span>${v ?? ''}</span>
+        <div class="col ${v == null ? 'empty' : ''}" style="height:${v == null ? 7 : Math.max(4, v)}%"></div><span>${DAY[i][0]}</span></div>`;
+    }).join('')}</div>
+    <div class="foot">Your average ${st.week || '—'}% · 10d avg ${st.ten || '—'}%</div>
+  </section>`;
+}
+
+function pieSVG() {
+  const S = 300, c = S / 2, R = 136, n = state.balance.length;
+  const pt = (r, a) => [c + r * Math.cos(a), c + r * Math.sin(a)].map(v => v.toFixed(2));
+  let segs = '', labels = '', lines = '';
+  state.balance.forEach((b, i) => {
+    const val = balanceValue(b);
+    const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / n, a1 = a0 + (2 * Math.PI) / n, am = (a0 + a1) / 2;
+    const r = (R * clamp(val, 0, 100)) / 100;
+    const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1);
+    if (r > 0) segs += `<path d="M${c},${c} L${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1} Z" fill="${b.color}"/>`;
+    const [lx0, ly0] = pt(R, a0);
+    lines += `<line x1="${c}" y1="${c}" x2="${lx0}" y2="${ly0}" style="stroke:rgb(var(--hi) / .14)"/>`;
+    const lr = Math.max(r * 0.64, 68);
+    const [lx, ly] = pt(lr, am);
+    const outside = lr > r - 8;
+    labels += `<text class="pv ${outside ? 'light' : ''}" x="${lx}" y="${ly}" text-anchor="middle">${val}%</text>
+      <text class="pn ${outside ? 'light' : ''}" x="${lx}" y="${+ly + 12}" text-anchor="middle">${esc(b.name)}</text>`;
+  });
+  const empty = !state.balance.some(b => balanceValue(b) > 0);
+  return `<svg class="pie" viewBox="0 0 ${S} ${S}" data-act="edit-balance" role="img" aria-label="Life balance">
+    <defs>
+      <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+      <radialGradient id="core"><stop offset="0" style="stop-color:var(--core)" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--core)" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="${c}" cy="${c}" r="${R}" stroke-width="1.5" style="fill:rgb(var(--hi) / .035);stroke:rgb(var(--hi) / .22)"/>
+    <g filter="url(#glow)" opacity=".55">${segs}</g>
+    <g opacity=".92">${segs}</g>
+    ${empty ? '' : `<circle cx="${c}" cy="${c}" r="70" fill="url(#core)"/>`}
+    ${lines}${n ? labels : ''}
+    ${empty ? `<text class="hint-t" x="${c}" y="${c + 4}" text-anchor="middle">${n ? 'Link goals & habits to see your balance' : 'Click to add life areas'}</text>` : ''}
+  </svg>`;
+}
+
+const BAL_COLORS = ['#f6c99b', '#8fb0ea', '#f0b85a', '#a9c79a', '#ef8a6a', '#c9a7e8', '#8fd3cf', '#e8a3b8'];
+const chip = (val, label, on) => `<label class="chip"><input type="checkbox" value="${esc(val)}" ${on ? 'checked' : ''}><span>${esc(label)}</span></label>`;
+const balRow = b => `<div class="bal-item">
+  <div class="bal-row">
+    <input type="color" name="color" value="${esc(b.color)}" title="Colour">
+    <input class="field" name="name" value="${esc(b.name)}" placeholder="Area name" autocomplete="off">
+    <output title="Calculated score">${balanceValue(b)}%</output>
+    <button type="button" class="icon-btn" data-act="bal-del" title="Remove area">${icon('x', 14)}</button>
+  </div>
+  <div class="chips"><span>Goals</span>${goalAreaList().map(a => chip('g:' + a, a, (b.goalAreas || []).includes(a))).join('') || '<em class="none">No goals yet</em>'}</div>
+  <div class="chips"><span>Habits</span>${groups().map(g => chip('h:' + g, g, (b.habitGroups || []).includes(g))).join('') || '<em class="none">No habits yet</em>'}</div>
+</div>`;
+
+function cardBalance() {
+  const w = yearWeeks();
+  const left = w.total - w.current;
+  const max = Math.max(0.01, ...w.rates.slice(0, w.current));
+  return `<section class="card a-balance">
+    <button class="icon-btn corner" data-act="edit-balance" title="Configure life balance">${icon('pen', 15)}</button>
+    <h2>${YEAR} Life Balance</h2>
+    <p class="label">${left} week${left === 1 ? '' : 's'} left</p>
+    <div class="weeks">${w.rates.map((r, i) => {
+      if (i === w.current) return '<i class="now" title="This week"></i>';
+      if (i > w.current) return '<i class="future" title="Ahead"></i>';
+      const p = Math.round((r / max) * 100);
+      return `<i style="background:color-mix(in srgb, var(--scale) ${p}%, rgb(var(--hi) / .05))" title="Week ${i + 1}: ${Math.round(r * 100)}% of habits"></i>`;
+    }).join('')}</div>
+    <div class="wlegend">Low <span class="grad"></span> High · habit completion per week</div>
+    ${pieSVG()}
+  </section>`;
+}
+
+function weekDots(h) {
+  return `<span class="dots">${weekDays().map((d, i) => {
+    const s = iso(d);
+    return `<button class="dot ${doneOn(h, s) ? 'on' : ''} ${dueOn(h, s) ? '' : 'off'}" ${partialStyle(h, s)} data-act="toggle-habit" data-id="${h.id}" data-date="${s}" ${isFuture(s) ? 'disabled' : ''} title="${DAY[i]}${isQty(h) ? ': ' + qtyLabel(h, s) : ''}"></button>`;
+  }).join('')}</span>`;
+}
+
+function cardAllHabits() {
+  const days = weekDays().map(iso);
+  return `<section class="card a-all">
+    <p class="label">All habits — this week</p>
+    ${groups().map(g => `<div class="hgroup"><h4>${esc(g)}</h4>
+      ${state.habits.filter(h => h.group === g).map(h => `
+        <div class="hrow">${icon(h.icon, 16)}<span>${esc(h.name)}</span>${weekDots(h)}<span class="cnt" title="${esc(schedLabel(h) || 'Every day')}">${Math.min(days.filter(s => doneOn(h, s) && (isWeekly(h) || dueOn(h, s))).length, weekGoal(h))}/${weekGoal(h)}</span></div>`).join('')}
+    </div>`).join('') || '<p class="empty">No habits yet.</p>'}
+  </section>`;
+}
+
+/* ================= views ================= */
+const pageHead = (title, sub, extra = '') => `<header class="page-head"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${extra}</header>`;
+const checkBtn = (on, act, attrs) => `<button class="check ${on ? 'on' : ''}" data-act="${act}" ${attrs}>${icon('check', 13, 2.4)}</button>`;
+
+function taskRow(t) {
+  return `<div class="check-row ${t.done ? 'done' : ''}">${checkBtn(t.done, 'toggle-task', `data-id="${t.id}"`)}
+    <button class="grow name-btn" data-act="edit-task" data-id="${t.id}" title="Edit task">${esc(t.text)}</button>
+    <span class="acts"><button class="icon-btn edit" data-act="edit-task" data-id="${t.id}" title="Edit task">${icon('pen', 13)}</button>
+    <button class="icon-btn del" data-act="del-task" data-id="${t.id}" title="Delete">${icon('x', 14)}</button></span></div>`;
+}
+const addTaskForm = date => `<form class="inline-form" data-form="add-task" data-date="${date}">
+  <input class="field" name="text" placeholder="Add a task…" autocomplete="off"><button class="btn ghost" title="Add">${icon('plus', 14)}</button></form>`;
+
+function goalBlock(g) {
+  const p = Math.round(goalProgress(g));
+  const id = `data-id="${g.id}"`;
+  let body;
+  if (g.kind === 'count') {
+    const h = g.habit && state.habits.find(x => x.id === g.habit);
+    body = `<div class="row counter">
+      ${h ? '' : `<button class="icon-btn" data-act="goal-dec" ${id} title="Minus one">−</button>`}
+      <button class="count-val" data-act="goal-set" ${id} ${h ? 'disabled' : ''} title="${h ? '' : 'Set exact value'}">${fmt(goalCount(g))} <span class="faint">/ ${fmt(g.target)}</span></button>
+      ${h ? `<span class="faint" style="font-size:12px">${g.habitTotal && isQty(h) ? `total ${esc(h.unit || '')} from` : 'days of'} “${esc(h.name)}”</span>` : `<button class="icon-btn" data-act="goal-inc" ${id} title="Plus one">+</button>`}
+    </div>`;
+  } else {
+    body = g.steps.map(s => `<div class="check-row ${s.done ? 'done' : ''}">${checkBtn(s.done, 'toggle-step', `${id} data-step="${s.id}"`)}
+        <span class="grow">${esc(s.text)}</span>
+        <button class="icon-btn del" data-act="del-step" ${id} data-step="${s.id}" title="Delete milestone">${icon('x', 13)}</button></div>`).join('') +
+      `<form class="inline-form" data-form="add-step" ${id}><input class="field" name="text" placeholder="Add a milestone…" autocomplete="off"><button class="btn ghost" title="Add">${icon('plus', 13)}</button></form>`;
+  }
+  const single = g.kind !== 'count' && !g.steps.length ? checkBtn(g.done, 'toggle-goal', `${id} title="Mark complete"`) : '';
+  return `<div class="goal-block">
+    <div class="row between"><div class="row" style="min-width:0">${single}<button class="gt name-btn" data-act="edit-goal" ${id} title="Edit goal">${esc(g.title)}</button></div>
+      <div class="row" style="gap:4px"><span class="pv">${p}%</span><button class="icon-btn edit" data-act="edit-goal" ${id} title="Edit goal">${icon('pen', 13)}</button><button class="icon-btn del" data-act="del-goal" ${id} title="Delete goal">${icon('x', 14)}</button></div></div>
+    <div class="bar"><i style="width:${p}%"></i></div>${body}
+  </div>`;
+}
+
+const RENDER = {
+  vision: () => `<div class="dash">${cardVision()}${cardNumbers()}${cardTasks()}${cardHabitsChart()}${cardBalance()}${cardAllHabits()}${cardGoals()}${cardEnergy()}</div>`,
+
+  today() {
+    const e = state.energy[TODAY_ISO] ?? 50;
+    const dueToday = state.habits.filter(h => dueOn(h, TODAY_ISO));
+    const restDay = state.habits.filter(h => !dueOn(h, TODAY_ISO));
+    const done = dueToday.filter(h => (isWeekly(h) ? weekDone(h) >= sched(h).times : doneOn(h, TODAY_ISO))).length;
+    const habitLine = (h, dim) => `<div class="check-row ${dim ? 'not-today' : ''}">
+            ${isQty(h) ? `<span class="check ro ${doneOn(h, TODAY_ISO) ? 'on' : ''}">${icon('check', 13, 2.4)}</span>` : checkBtn(doneOn(h, TODAY_ISO), 'toggle-habit', `data-id="${h.id}" data-date="${TODAY_ISO}"`)}${icon(h.icon, 15)}<span class="grow">${esc(h.name)}</span>
+            ${isQty(h) ? `<span class="qty"><button class="icon-btn" data-act="qty-step" data-d="-1" data-id="${h.id}" title="−${qtyStep(h)}">−</button>
+              <button class="link-btn" data-act="toggle-habit" data-id="${h.id}" data-date="${TODAY_ISO}" title="Set exact amount"><b>${fmt(qtyOn(h, TODAY_ISO))}</b> / ${fmt(h.target)} ${esc(h.unit || '')}</button>
+              <button class="icon-btn" data-act="qty-step" data-d="1" data-id="${h.id}" title="+${qtyStep(h)}">+</button></span>` : ''}
+            ${isWeekly(h) ? `<span class="sched-note">${weekDone(h)}/${sched(h).times} this week</span>` : ''}
+            <span class="faint" style="font-size:12px">${streak(h) ? '🔥 ' + streak(h) + (isWeekly(h) ? 'w' : '') : ''}</span></div>`;
+    return pageHead('Today', TODAY.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })) +
+      `<div class="cols">
+        <section class="card"><div class="row between"><p class="label">Habits</p><span class="muted" style="font-size:13px">${done}/${dueToday.length}</span></div>
+          <div style="margin-top:8px">${dueToday.map(h => habitLine(h, false)).join('')}
+            ${restDay.length ? `<p class="sub-label">Not scheduled today</p>${restDay.map(h => habitLine(h, true)).join('')}` : ''}
+            ${state.habits.length ? '' : '<p class="empty">No habits yet. <button class="link-btn" data-act="nav" data-view="habits">Add some →</button></p>'}</div>
+        </section>
+        <section class="card"><p class="label">Tasks</p><div style="margin-top:8px">${tasksOn(TODAY_ISO).map(taskRow).join('') || '<p class="empty">Nothing planned. Enjoy it — or add something.</p>'}</div>${addTaskForm(TODAY_ISO)}</section>
+        <section class="card"><p class="label">Energy</p>
+          <div class="row" style="margin:12px 0 14px"><span class="energy-big" id="energy-out">${e}%</span><span class="muted" style="font-size:13px">How much is in you today?</span></div>
+          <input type="range" min="0" max="100" value="${e}" data-input="energy">
+        </section>
+      </div>`;
+  },
+
+  habits() {
+    const days = Array.from({ length: 28 }, (_, i) => iso(addDays(TODAY, i - 27)));
+    return pageHead('Habits', '<span class="wide-only">Last 28 days. Click</span><span class="narrow-only">Last 14 days. Tap</span> a square to check it off — or, for amount habits, log how much.') +
+      `<section class="card" style="margin-bottom:14px">
+        <form class="inline-form" data-form="add-habit" style="margin:0">
+          <input class="field" name="name" placeholder="New habit" required autocomplete="off" style="flex:2;min-width:160px">
+          <input class="field" name="group" placeholder="Group (e.g. Health)" list="group-list" required autocomplete="off" style="min-width:140px">
+          <select class="field" name="kind" data-input="goal-kind" title="How you track it"><option value="check">Yes / no</option><option value="count">Amount</option></select>
+          <input class="field counter-only" name="target" type="number" min="0" step="any" placeholder="Daily target, e.g. 2000" style="flex:none;width:180px">
+          <input class="field counter-only" name="unit" placeholder="Unit, e.g. ml" autocomplete="off" style="flex:none;width:120px">
+          ${schedFields({})}
+          <span class="days-only">${dayChips()}</span>
+          <input class="field weekly-only" name="times" type="number" min="1" max="7" step="1" placeholder="Times / week" style="flex:none;width:130px">
+          <datalist id="group-list">${groups().map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+          ${iconPicker('dumbbell')}
+          <button class="btn primary">${icon('plus', 14)} Add</button>
+        </form>
+      </section>
+      <div class="cols" style="grid-template-columns:1fr">${groups().map(g => `
+        <section class="card"><h3 class="hab-group" style="color:${groupColor(g)}">${esc(g)}</h3>
+          <div class="hab-row hab-head" aria-hidden="true"><span></span><span></span>
+            <span class="heat heat-days">${days.map((s, i) => `<span class="${i < 14 ? 'old ' : ''}${s === TODAY_ISO ? 't' : dow(s) === 0 ? 'mon' : ''}" title="${parseISO(s).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}">${DAY[dow(s)][0]}<br>${parseISO(s).getDate()}</span>`).join('')}</span>
+            <span></span><span></span></div>
+          ${state.habits.filter(h => h.group === g).map(h => `<div class="hab-row">${iconPicker(h.icon, h.id)}<span><button class="name-btn" data-act="edit-habit" data-id="${h.id}" title="Edit habit">${esc(h.name)}</button>${[schedLabel(h), isQty(h) ? `${fmt(h.target)} ${esc(h.unit || '')}/day` : ''].filter(Boolean).map(t => `<span class="hab-sub">${t}</span>`).join('')}</span>
+            <span class="heat">${days.map((s, i) => `<button class="${i < 14 ? 'old ' : ''}${doneOn(h, s) ? 'on' : ''} ${s === TODAY_ISO ? 't' : ''} ${dueOn(h, s) ? '' : 'off'}" ${partialStyle(h, s)} data-act="toggle-habit" data-id="${h.id}" data-date="${s}" title="${cellTitle(h, s)}"></button>`).join('')}</span>
+            <span class="streak"><span>${streakLabel(h)}</span><span>${isQty(h) ? `${fmt(habitYearTotal(h))} ${esc(h.unit || '')}` : habitYearCount(h) + ' days'} in ${YEAR}</span></span>
+            <span class="acts"><button class="icon-btn edit" data-act="edit-habit" data-id="${h.id}" title="Edit habit">${icon('pen', 13)}</button>
+            <button class="icon-btn del" data-act="del-habit" data-id="${h.id}" title="Delete habit">${icon('x', 14)}</button></span></div>`).join('')}
+        </section>`).join('') || '<p class="empty">Add your first habit above.</p>'}
+      </div>`;
+  },
+
+  todo() {
+    const days = weekDays(weekOffset);
+    const range = `${days[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${days[6].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+    const nav = `<div class="row"><button class="icon-btn" data-act="week" data-d="-1" title="Previous week">${icon('left')}</button>
+      <button class="btn ghost" data-act="week" data-d="0">This week</button>
+      <button class="icon-btn" data-act="week" data-d="1" title="Next week">${icon('right')}</button></div>`;
+    return pageHead('To-do', range, nav) + `<div class="week-cols">${days.map((d, i) => {
+      const s = iso(d), ts = tasksOn(s);
+      return `<section class="card" style="padding:16px 18px${s === TODAY_ISO ? ';border-color:rgb(var(--acc) / .4)' : ''}">
+        <div class="row between"><p class="label" style="${s === TODAY_ISO ? 'color:var(--text)' : ''}">${DAY[i]} ${d.getDate()}</p><span class="faint" style="font-size:12px">${ts.filter(t => t.done).length}/${ts.length}</span></div>
+        <div style="margin-top:6px">${ts.map(taskRow).join('')}</div>${addTaskForm(s)}</section>`;
+    }).join('')}</div>`;
+  },
+
+  goals() {
+    const areas = goalAreaList();
+    return pageHead('Goals', `${YEAR} · ${state.goals.length} goals · progress moves as you tick off milestones and log counts`) +
+      `<section class="card" style="margin-bottom:14px">
+        <form class="inline-form" data-form="add-goal" style="margin:0">
+          <input class="field" name="title" placeholder="New goal" required autocomplete="off" style="flex:2;min-width:180px">
+          <input class="field" name="area" placeholder="Area (e.g. Travel)" list="area-list" required autocomplete="off" style="min-width:140px">
+          <datalist id="area-list">${areas.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+          <select class="field" name="kind" data-input="goal-kind"><option value="steps">Milestones</option><option value="count">Counter</option></select>
+          <input class="field counter-only" name="target" type="number" min="1" step="any" placeholder="Target, e.g. 50" style="flex:none;width:150px">
+          <select class="field counter-only" name="habit"><option value="">Log manually</option>
+            ${habitSourceOptions()}</select>
+          <button class="btn primary">${icon('plus', 14)} Add</button>
+        </form>
+      </section>
+      <div class="cols">${areas.map(a => {
+        const p = Math.round(areaProgress(a));
+        return `<section class="card"><div class="row between"><h3 class="serif" style="margin:0;font-size:22px">${esc(a)}</h3><span class="muted">${p}%</span></div>
+          <div class="bar" style="margin:8px 0 2px"><i style="width:${p}%"></i></div>
+          ${state.goals.filter(g => g.area === a).map(goalBlock).join('')}
+        </section>`;
+      }).join('') || '<p class="empty">Add your first goal above.</p>'}</div>`;
+  },
+
+  money() {
+    const mk = monthKey(monthOffset), list = txIn(mk).sort((a, b) => b.date.localeCompare(a.date));
+    const inc = sumOf(list, 'in'), out = sumOf(list, 'out'), net = inc - out;
+    const rate = inc > 0 ? Math.round((net / inc) * 100) : null;
+    const nav = `<div class="row"><button class="icon-btn" data-act="month" data-d="-1" title="Previous month">${icon('left')}</button>
+      <button class="btn ghost" data-act="month" data-d="0">This month</button>
+      <button class="icon-btn" data-act="month" data-d="1" title="Next month">${icon('right')}</button></div>`;
+    // Spending by category, compared with its monthly budget where one is set.
+    const budgets = state.money.budgets, spent = {};
+    list.filter(t => t.type === 'out').forEach(t => { spent[t.category] = (spent[t.category] || 0) + t.amount; });
+    Object.keys(budgets).forEach(c => { spent[c] = spent[c] || 0; });
+    const cats = Object.entries(spent).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const maxSpent = Math.max(1, ...cats.map(c => c[1]));
+    const totalBudget = Object.values(budgets).reduce((a, b) => a + b, 0);
+    const catRows = cats.map(([c, v]) => {
+      const b = budgets[c], over = b && v > b;
+      const w = b ? Math.min(100, (v / b) * 100) : (v / maxSpent) * 100;
+      return `<div class="cat-row">
+        <div class="row between"><span class="row" style="gap:8px;min-width:0"><span class="cdot" style="background:${catColor(c)}"></span><span class="cat-name">${esc(c)}</span></span>
+          <span class="row" style="gap:4px"><span class="${over ? 'over-txt' : 'muted'}" style="font-size:13px">${cur(v)}${b ? ` <span class="faint">/ ${cur(b)}</span>` : ''}</span>
+          <button class="icon-btn edit" data-act="edit-budget" data-cat="${esc(c)}" title="${b ? 'Change' : 'Set'} monthly budget">${icon('pen', 12)}</button></span></div>
+        <div class="bar"><i style="width:${w}%;background:${over ? 'var(--bad)' : catColor(c)}"></i></div>
+        ${b ? `<p class="cat-left ${over ? 'over-txt' : ''}">${over ? `${cur(v - b)} over budget` : `${cur(b - v)} left`}</p>` : ''}</div>`;
+    }).join('');
+    const incomeCats = {};
+    list.filter(t => t.type === 'in').forEach(t => { incomeCats[t.category] = (incomeCats[t.category] || 0) + t.amount; });
+    // Last 6 months, ending at the month on screen.
+    const mData = Array.from({ length: 6 }, (_, i) => { const m = monthKey(monthOffset - 5 + i), l = txIn(m); return { m, i: sumOf(l, 'in'), o: sumOf(l, 'out') }; });
+    const top = Math.max(1, ...mData.flatMap(d => [d.i, d.o]));
+    const stat = (label, val, cls = '', sub = '') => `<section class="card mstat"><p class="label">${label}</p><b class="${cls}">${val}</b>${sub ? `<span class="faint">${sub}</span>` : ''}</section>`;
+    const defDate = monthOffset === 0 ? TODAY_ISO : `${mk}-01`;
+    return pageHead('Money', `${monthName(mk)} · saved in ${YEAR}: ${cur(moneyYear('saved'))}`, nav) +
+      `<section class="card" style="margin-bottom:14px">
+        <form class="inline-form" data-form="add-tx" style="margin:0">
+          <select class="field" name="type" title="Expense or income"><option value="out">Expense</option><option value="in">Income</option></select>
+          <input class="field" name="amount" type="number" min="0" step="any" placeholder="Amount" required style="flex:none;width:130px">
+          <input class="field" name="category" placeholder="Category (e.g. Food)" list="cat-list" required autocomplete="off" style="min-width:150px">
+          <datalist id="cat-list">${moneyCats().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+          <input class="field" name="note" placeholder="Note (optional)" autocomplete="off" style="flex:2;min-width:150px">
+          <input class="field" name="date" type="date" value="${defDate}" required style="flex:none">
+          <button class="btn primary">${icon('plus', 14)} Add</button>
+        </form>
+      </section>
+      <div class="mstats">
+        ${stat('Income', cur(inc), 'in')}
+        ${stat('Spent', cur(out), 'out', totalBudget ? `of ${cur(totalBudget)} budget` : '')}
+        ${stat('Saved', cur(net), net < 0 ? 'out' : '')}
+        ${stat('Savings rate', rate == null ? '—' : rate + '%', rate != null && rate < 0 ? 'out' : '', 'of income kept')}
+      </div>
+      <div class="money-cols">
+        <section class="card"><div class="row between"><p class="label">Transactions</p><span class="faint" style="font-size:12px">${list.length}</span></div>
+          <div style="margin-top:6px">${list.map(txRow).join('') || `<p class="empty">Nothing logged in ${monthName(mk)} yet.</p>`}</div></section>
+        <div class="stack">
+          <section class="card"><div class="row between"><p class="label">Where it went</p>
+              <button class="btn ghost" data-act="edit-budget" style="padding:5px 10px;font-size:12.5px">${icon('plus', 12)} Budget</button></div>
+            <div style="margin-top:8px">${catRows || '<p class="empty">No spending this month.</p>'}</div>
+            ${Object.keys(incomeCats).length ? `<p class="sub-label">Came in</p>${Object.entries(incomeCats).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div class="row between inc-row"><span>${esc(c)}</span><span class="tx-amt in">+${cur(v)}</span></div>`).join('')}` : ''}
+          </section>
+          <section class="card"><div class="row between"><p class="label">Last 6 months</p>
+              <span class="mlegend"><i class="in"></i>In <i class="out"></i>Out</span></div>
+            <div class="mchart">${mData.map(d => `<button class="m ${d.m === mk ? 'cur' : ''}" data-act="month-go" data-m="${d.m}" title="${monthName(d.m)}: in ${cur(d.i)}, out ${cur(d.o)}, saved ${cur(d.i - d.o)}">
+              <span class="bars"><i class="in" style="height:${(d.i / top) * 100}%"></i><i class="out" style="height:${(d.o / top) * 100}%"></i></span>
+              <span class="mlabel">${monthName(d.m, false)}</span></button>`).join('')}</div>
+          </section>
+        </div>
+      </div>`;
+  },
+
+};
+
+function render() {
+  applyTheme();
+  renderNav();
+  $('#main').className = view === 'vision' ? 'center' : '';
+  $('#main').innerHTML = RENDER[view]();
+}
+
+/* ================= modal ================= */
+function openModal(title, body, onSave, saveLabel = 'Save') {
+  const m = $('#modal');
+  m.innerHTML = `<div class="modal-card glass" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn" data-close title="Close">${icon('x')}</button></div>
+    <form class="modal-body">${body}${onSave ? `<div class="modal-actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary">${saveLabel}</button></div>` : ''}</form></div>`;
+  m.classList.add('open');
+  m.setAttribute('aria-hidden', 'false');
+  const f = $('form', m);
+  f.onsubmit = e => { e.preventDefault(); if (onSave) { onSave(new FormData(f)); closeModal(); commit(); } };
+  f.oninput = e => { const t = e.target, o = t.dataset.out ? $(`#${t.dataset.out}`, m) : (t.type === 'range' && t.nextElementSibling?.tagName === 'OUTPUT' ? t.nextElementSibling : null); if (o) o.textContent = e.target.value + '%'; };
+  $('input,textarea,select', f)?.focus();
+}
+function closeModal() { const m = $('#modal'); m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); m.innerHTML = ''; flushRender(); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ================= actions ================= */
+const ACTIONS = {
+  nav: el => { view = el.dataset.view; location.hash = view; window.scrollTo(0, 0); render(); },
+  week: el => { const d = +el.dataset.d; weekOffset = d === 0 ? 0 : weekOffset + d; render(); },
+  month: el => { const d = +el.dataset.d; monthOffset = d === 0 ? 0 : monthOffset + d; render(); },
+  'month-go': el => { monthOffset = monthOffsetOf(el.dataset.m); render(); },
+  'edit-tx': el => {
+    const t = state.money.tx.find(x => x.id === el.dataset.id);
+    if (!t) return;
+    openModal(t.type === 'in' ? 'Edit income' : 'Edit expense', txFields(t), fd => { if (readTx(fd, t)) monthOffset = monthOffsetOf(t.date); });
+  },
+  'del-tx': el => { state.money.tx = state.money.tx.filter(x => x.id !== el.dataset.id); commit(); },
+  'edit-budget': el => {
+    const c = el.dataset.cat, b = c ? state.money.budgets[c] : undefined;
+    openModal(c ? `Budget · ${c}` : 'Monthly budget', `
+      ${c ? `<input type="hidden" name="category" value="${esc(c)}">` : `<label>Category<input class="field" name="category" list="bud-cat-list" required autocomplete="off" placeholder="e.g. Food"></label>
+      <datalist id="bud-cat-list">${moneyCats('out').map(x => `<option value="${esc(x)}">`).join('')}</datalist>`}
+      <label>Limit per month (${esc(state.money.currency)})<input class="field" name="limit" type="number" min="0" step="any" value="${b ?? ''}" placeholder="leave empty for no budget"></label>
+      <p class="hint">Spending in this category is compared to the limit every month.</p>`,
+      fd => {
+        const cat = String(fd.get('category')).trim(), v = Math.round((+fd.get('limit') || 0) * 100) / 100;
+        if (!cat) return;
+        if (v > 0) state.money.budgets[cat] = v; else delete state.money.budgets[cat];
+      });
+  },
+
+  'toggle-habit': el => {
+    const h = state.habits.find(x => x.id === el.dataset.id), s = el.dataset.date;
+    if (!h || isFuture(s)) return;
+    if (isQty(h)) return ACTIONS['log-qty'](h, s);
+    if (h.log[s]) delete h.log[s]; else h.log[s] = true;
+    commit();
+  },
+  'log-qty': (h, s) => {
+    const st = qtyStep(h), when = s === TODAY_ISO ? 'Today' : parseISO(s).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    openModal(`${h.name} · ${when}`, `
+      <div class="row"><input class="field" id="qty-in" name="v" type="number" min="0" step="any" value="${qtyOn(h, s)}" style="font-size:20px;flex:1">
+        <span class="muted">/ ${fmt(h.target)} ${esc(h.unit || '')}</span></div>
+      <div class="qty-quick">${[st, st * 2, h.target].map(n => `<button type="button" class="btn ghost" data-act="qty-add" data-n="${n}">+${fmt(n)}</button>`).join('')}
+        <button type="button" class="btn ghost" data-act="qty-add" data-n="${-st}">−${fmt(st)}</button>
+        <button type="button" class="btn ghost" data-act="qty-clear">Clear</button></div>`,
+      fd => { const v = Math.max(0, +fd.get('v') || 0); if (v) h.log[s] = v; else delete h.log[s]; });
+  },
+  'qty-add': el => { const i = $('#qty-in'); i.value = Math.max(0, Math.round(((+i.value || 0) + +el.dataset.n) * 100) / 100); },
+  'qty-clear': () => { $('#qty-in').value = 0; },
+  'qty-step': el => {
+    const h = state.habits.find(x => x.id === el.dataset.id);
+    if (!h) return;
+    const v = Math.max(0, qtyOn(h, TODAY_ISO) + +el.dataset.d * qtyStep(h));
+    if (v) h.log[TODAY_ISO] = v; else delete h.log[TODAY_ISO];
+    commit();
+  },
+  'del-habit': el => {
+    const h = state.habits.find(x => x.id === el.dataset.id);
+    if (h && confirm(`Delete habit “${h.name}” and its history?`)) { state.habits = state.habits.filter(x => x !== h); commit(); }
+  },
+  'toggle-task': el => { const t = state.tasks.find(x => x.id === el.dataset.id); if (t) { t.done = !t.done; commit(); } },
+  'icon-toggle': el => {
+    const p = el.closest('.icon-pick');
+    document.querySelectorAll('.icon-pick.open').forEach(x => { if (x !== p) x.classList.remove('open'); });
+    p.classList.toggle('open');
+  },
+  'icon-choose': el => {
+    const p = el.closest('.icon-pick'), name = el.dataset.icon;
+    if (p.dataset.habit) {
+      const h = state.habits.find(x => x.id === p.dataset.habit);
+      if (h) { h.icon = name; commit(); }
+      return;
+    }
+    $('input[name=icon]', p).value = name;
+    $('.cur', p).innerHTML = icon(name, 18);
+    p.querySelectorAll('.icon-pop button').forEach(b => b.classList.toggle('sel', b === el));
+    p.classList.remove('open');
+  },
+  'edit-task': el => {
+    const t = state.tasks.find(x => x.id === el.dataset.id);
+    if (!t) return;
+    openModal('Edit task', `
+      <label>Task<input class="field" name="text" value="${esc(t.text)}" required autocomplete="off"></label>
+      <label>Day<input class="field" name="date" type="date" value="${t.date}" required></label>`,
+      fd => { t.text = String(fd.get('text')).trim() || t.text; t.date = fd.get('date') || t.date; });
+  },
+  'edit-habit': el => {
+    const h = state.habits.find(x => x.id === el.dataset.id);
+    if (!h) return;
+    openModal('Edit habit', `
+      <label>Name<input class="field" name="name" value="${esc(h.name)}" required autocomplete="off"></label>
+      <div class="row" style="align-items:flex-end">
+        <label style="flex:1">Group<input class="field" name="group" value="${esc(h.group)}" list="edit-group-list" required autocomplete="off"></label>
+        <datalist id="edit-group-list">${groups().map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+        <label>Icon${iconPicker(h.icon)}</label>
+      </div>
+      <label>Tracking<select class="field" name="kind" data-input="goal-kind"><option value="check">Yes / no</option><option value="count" ${isQty(h) ? 'selected' : ''}>Amount (e.g. ml, pages)</option></select></label>
+      <div class="grid3 counter-only">
+        <label>Daily target<input class="field" name="target" type="number" min="0" step="any" value="${h.target || ''}" placeholder="e.g. 2000"></label>
+        <label>Unit<input class="field" name="unit" value="${esc(h.unit || '')}" placeholder="e.g. ml" autocomplete="off"></label>
+        <label>+ / − step<input class="field" name="step" type="number" min="0" step="any" value="${h.step || ''}" placeholder="auto (¼ of target)"></label>
+      </div>
+      <label>How often${schedFields(h)}</label>
+      <div class="days-only">${dayChips(sched(h).type === 'days' ? sched(h).days : [])}</div>
+      <label class="weekly-only">Times per week<input class="field" name="times" type="number" min="1" max="7" step="1" value="${isWeekly(h) ? sched(h).times : 3}"></label>
+      <p class="hint">Your check-in history is kept.</p>`,
+      fd => {
+        const oldGroup = h.group;
+        const sc = readSchedule(fd);
+        if (sc) h.schedule = sc; else delete h.schedule;
+        const kind = fd.get('kind');
+        if (kind === 'count') {
+          h.kind = 'count';
+          h.target = +fd.get('target') || h.target || 1;
+          h.unit = String(fd.get('unit')).trim();
+          h.step = +fd.get('step') || undefined;
+        } else if (isQty(h)) {
+          // Back to yes/no: days that hit the target stay checked.
+          Object.keys(h.log).forEach(k => { if (doneOn(h, k)) h.log[k] = true; else delete h.log[k]; });
+          delete h.kind; delete h.target; delete h.unit; delete h.step;
+        }
+        h.name = String(fd.get('name')).trim() || h.name;
+        h.group = String(fd.get('group')).trim() || h.group;
+        h.icon = fd.get('icon') || h.icon;
+        // Keep Life Balance links working when a group is renamed and no other habit uses the old name.
+        if (oldGroup !== h.group && !state.habits.some(x => x.group === oldGroup))
+          state.balance.forEach(b => { b.habitGroups = (b.habitGroups || []).map(g => (g === oldGroup ? h.group : g)); });
+      });
+    const mf = $('#modal form');
+    mf.classList.toggle('is-counter', isQty(h));
+    mf.classList.toggle('is-days', sched(h).type === 'days');
+    mf.classList.toggle('is-weekly', isWeekly(h));
+  },
+  'edit-goal': el => {
+    const g = state.goals.find(x => x.id === el.dataset.id);
+    if (!g) return;
+    openModal('Edit goal', `
+      <label>Goal<input class="field" name="title" value="${esc(g.title)}" required autocomplete="off"></label>
+      <label>Area<input class="field" name="area" value="${esc(g.area)}" list="edit-area-list" required autocomplete="off"></label>
+      <datalist id="edit-area-list">${goalAreaList().map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+      ${g.kind === 'count' ? `<label>Target<input class="field" name="target" type="number" min="1" step="any" value="${g.target}"></label>` : ''}`,
+      fd => {
+        const oldArea = g.area;
+        g.title = String(fd.get('title')).trim() || g.title;
+        g.area = String(fd.get('area')).trim() || g.area;
+        if (g.kind === 'count') g.target = Math.max(1, +fd.get('target') || g.target);
+        if (oldArea !== g.area && !state.goals.some(x => x.area === oldArea))
+          state.balance.forEach(b => { b.goalAreas = (b.goalAreas || []).map(a => (a === oldArea ? g.area : a)); });
+      });
+  },
+  'del-task': el => { state.tasks = state.tasks.filter(x => x.id !== el.dataset.id); commit(); },
+  'del-goal': el => { state.goals = state.goals.filter(x => x.id !== el.dataset.id); commit(); },
+
+  'edit-vision': () => {
+    const v = state.vision;
+    openModal('Edit vision', `
+      <label>Title<input class="field" name="title" value="${esc(v.title)}"></label>
+      <label>Subtitle<input class="field" name="subtitle" value="${esc(v.subtitle)}"></label>
+      <label>Statement<textarea class="field" name="quote" style="min-height:90px">${esc(v.quote)}</textarea></label>
+      <p class="hint">Wrap a word in *asterisks* to italicise it.</p>`,
+      fd => Object.assign(v, { title: fd.get('title'), subtitle: fd.get('subtitle'), quote: fd.get('quote') }));
+  },
+
+  'add-number': () => ACTIONS['edit-number'](null),
+  'edit-number': el => {
+    const isNew = !el, n = isNew ? { label: '', value: 0 } : state.numbers[+el.dataset.i];
+    openModal(isNew ? 'Add number' : 'Edit number', `
+      <label>Label<input class="field" name="label" value="${esc(n.label)}" required></label>
+      <label>Count automatically from habit
+        <select class="field" name="habit"><option value="">— Manual value —</option>
+          ${habitSourceOptions(n.habit, n.habitTotal)}</select></label>
+      <div class="row"><label style="flex:0 0 80px">Before<input class="field" name="prefix" value="${esc(n.prefix || '')}" placeholder="$"></label>
+        <label style="flex:1">Value (manual)<input class="field" name="value" type="number" step="any" value="${n.value ?? numberValue(n)}"></label>
+        <label style="flex:0 0 90px">After<input class="field" name="suffix" value="${esc(n.suffix || '')}" placeholder="ml"></label></div>
+      ${isNew ? '' : `<div><button type="button" class="btn danger" data-act="del-number" data-i="${el.dataset.i}">Delete this number</button></div>`}`,
+      fd => {
+        if (isNew) state.numbers.push(n);
+        n.label = fd.get('label');
+        n.prefix = String(fd.get('prefix')).trim();
+        n.suffix = String(fd.get('suffix')).trim();
+        Object.assign(n, parseSource(fd.get('habit')));
+        n.value = Number(fd.get('value')) || 0;
+      });
+  },
+
+  'del-number': el => { state.numbers.splice(+el.dataset.i, 1); closeModal(); commit(); },
+  'edit-energy': () => {
+    const v = state.energy[TODAY_ISO] ?? 50;
+    openModal('How much is in you today?', `
+      <div class="rng"><span>Energy</span><input type="range" name="v" min="0" max="100" value="${v}" data-out="eo"><output id="eo">${v}%</output></div>`,
+      fd => { state.energy[TODAY_ISO] = +fd.get('v'); });
+  },
+
+  'edit-balance': () => {
+    openModal(`${YEAR} life balance`, `
+      <p class="hint" style="margin-top:-6px">Each area's score is calculated from the goal areas and habit groups you link to it (habits: last 28 days). It moves as you complete them.</p>
+      <div id="bal-rows">${state.balance.map(balRow).join('')}</div>
+      <div class="row"><button type="button" class="btn ghost" data-act="bal-add">${icon('plus', 14)} Add area</button></div>`,
+      () => {
+        state.balance = [...document.querySelectorAll('#bal-rows .bal-item')].map(row => {
+          const picked = [...row.querySelectorAll('.chip input:checked')].map(i => i.value);
+          return {
+            name: $('input[name=name]', row).value.trim(),
+            color: $('input[name=color]', row).value,
+            goalAreas: picked.filter(v => v.startsWith('g:')).map(v => v.slice(2)),
+            habitGroups: picked.filter(v => v.startsWith('h:')).map(v => v.slice(2)),
+          };
+        }).filter(b => b.name);
+      });
+  },
+  'bal-add': () => {
+    const rows = $('#bal-rows');
+    if (rows.children.length >= 10) return;
+    rows.insertAdjacentHTML('beforeend', balRow({ name: '', color: BAL_COLORS[rows.children.length % BAL_COLORS.length], goalAreas: [], habitGroups: [] }));
+    $('.field', rows.lastElementChild).focus();
+  },
+  'bal-del': el => el.closest('.bal-item').remove(),
+
+  'toggle-goal': el => { const g = state.goals.find(x => x.id === el.dataset.id); if (g) { g.done = !g.done; commit(); } },
+  'toggle-step': el => {
+    const s = state.goals.find(x => x.id === el.dataset.id)?.steps.find(x => x.id === el.dataset.step);
+    if (s) { s.done = !s.done; commit(); }
+  },
+  'del-step': el => {
+    const g = state.goals.find(x => x.id === el.dataset.id);
+    if (g) { g.steps = g.steps.filter(x => x.id !== el.dataset.step); commit(); }
+  },
+  'goal-inc': el => { const g = state.goals.find(x => x.id === el.dataset.id); if (g) { g.current = (g.current || 0) + 1; commit(); } },
+  'goal-dec': el => { const g = state.goals.find(x => x.id === el.dataset.id); if (g) { g.current = Math.max(0, (g.current || 0) - 1); commit(); } },
+  'goal-set': el => {
+    const g = state.goals.find(x => x.id === el.dataset.id);
+    openModal(g.title, `
+      <div class="row"><label style="flex:1">Done so far<input class="field" name="current" type="number" min="0" step="any" value="${g.current || 0}"></label>
+        <label style="flex:1">Target<input class="field" name="target" type="number" min="1" step="any" value="${g.target}"></label></div>`,
+      fd => { g.current = Math.max(0, +fd.get('current') || 0); g.target = Math.max(1, +fd.get('target') || 1); });
+  },
+
+  settings: () => {
+    openModal('Settings', `
+      <label>Your name<input class="field" name="name" value="${esc(state.profile.name)}"></label>
+      <div class="row"><label style="flex:1">Currency<input class="field" name="currency" value="${esc(state.money.currency)}" placeholder="$, €, FCFA…" maxlength="5" autocomplete="off"></label>
+        <label style="flex:1">Position<select class="field" name="currencyPos" style="width:100%"><option value="before">Before — $1,200</option><option value="after" ${curAfter() ? 'selected' : ''}>After — 1,200 FCFA</option></select></label></div>
+      <div><p class="label" style="margin-bottom:8px">Theme</p><div class="theme-pick">${Object.entries(THEMES).map(([k, t]) => `
+        <button type="button" class="theme-opt ${theme() === k ? 'sel' : ''}" data-act="set-theme" data-theme="${k}">
+          <span class="sw">${t.swatch.map(c => `<i style="background:${c}"></i>`).join('')}</span>${t.name}</button>`).join('')}</div></div>
+      <div class="row" style="flex-wrap:wrap">
+        <button type="button" class="btn ghost" data-act="export">Export data</button>
+        <button type="button" class="btn ghost" data-act="import">Import data</button>
+        <button type="button" class="btn danger" data-act="clear-all">Start fresh</button>
+      </div>
+      <div class="sync-box"><p class="label">Sync</p>
+        ${syncCfg().token ? `<p class="sync-line"><i class="sync-dot ${sync.status}"></i>${esc(syncCfg().name)} · ${esc(syncLabel())}</p>
+          <div class="row" style="flex-wrap:wrap"><button type="button" class="btn ghost" data-act="sync-now">Sync now</button><button type="button" class="btn ghost" data-act="change-password">Change password</button><button type="button" class="btn ghost" data-act="sync-out">Sign out</button></div>`
+        : syncAvailable() ? `<p class="hint">Sign in to keep your data the same on your computer, phone and any other device.</p>
+          <div><button type="button" class="btn ghost" data-act="sync-setup">Sign in</button></div>`
+        : `<p class="hint">Sync works in the online version of the app. Open it there and sign in.</p>`}</div>
+      <p class="hint">${syncCfg().token ? 'Each device keeps its own copy and works offline; changes merge when it reconnects.' : 'Everything is stored in this browser only.'} Export regularly to keep a backup.</p>`,
+      fd => { state.profile.name = fd.get('name') || 'You'; state.money.currency = String(fd.get('currency') ?? '$').trim(); state.money.currencyPos = fd.get('currencyPos') === 'after' ? 'after' : 'before'; });
+  },
+  export: () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+    a.download = `1-percent-better-${TODAY_ISO}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  },
+  import: () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'application/json,.json';
+    inp.onchange = async () => {
+      try {
+        const data = JSON.parse(await inp.files[0].text());
+        if (![1, 2].includes(data.version) || !Array.isArray(data.habits)) throw new Error('Not a 1% better backup');
+        state = migrate(data); closeModal(); commit();
+      } catch (err) { alert('Import failed: ' + err.message); }
+    };
+    inp.click();
+  },
+  'set-theme': el => {
+    state.profile.theme = el.dataset.theme;
+    document.querySelectorAll('.theme-opt').forEach(b => b.classList.toggle('sel', b === el));
+    commit();
+  },
+  'sync-setup': () => {
+    const c = syncCfg();
+    openModal('Sign in', `
+      <label>Name<input class="field" name="name" value="${esc(c.lastUser || '')}" required autocomplete="username" autocapitalize="none"></label>
+      <label>Password<input class="field" name="password" type="password" required autocomplete="current-password"></label>
+      <p class="hint">${c.lastUser ? '' : 'If this device already has data, it is added to your account. '}Your password is not stored on this device.</p>`,
+      fd => { syncSignIn(String(fd.get('name')).trim().toLowerCase(), String(fd.get('password'))); },
+      'Sign in');
+  },
+  'sync-now': () => { closeModal(); syncNow(); },
+  'change-password': () => {
+    openModal('Change password', `
+      <input type="text" name="username" value="${esc(syncCfg().name)}" autocomplete="username" hidden>
+      <label>Current password<input class="field" name="current" type="password" required autocomplete="current-password"></label>
+      <label>New password<input class="field" name="next" type="password" required minlength="8" autocomplete="new-password"></label>
+      <label>New password again<input class="field" name="again" type="password" required minlength="8" autocomplete="new-password"></label>
+      <p class="hint">At least 8 characters. Your other devices will be signed out; this one stays signed in.</p>`,
+      fd => {
+        const current = String(fd.get('current')), next = String(fd.get('next'));
+        if (next !== String(fd.get('again'))) return alert("The new passwords don't match. Nothing was changed.");
+        api('password', { method: 'POST', body: { current, next } })
+          .then(() => alert('Password changed.'), e => alert('Password not changed: ' + e.message));
+      }, 'Change password');
+  },
+  'sync-out': async () => {
+    const c = syncCfg();
+    if (!confirm('Sign out on this device? Your data stays in your account; this device\'s copy is removed.')) return;
+    closeModal();
+    await syncNow();
+    if (sync.status === 'err' && !confirm(`The latest changes could not be saved (${sync.error}). Sign out anyway and lose them?`)) return;
+    api('logout', { method: 'POST' }).catch(() => {});
+    saveSyncCfg({ lastUser: c.name });
+    localStorage.removeItem(BASE_STORE);
+    state = emptyState(); localStorage.setItem(STORE, JSON.stringify(state));
+    sync.status = 'ok'; sync.last = 0; render();
+  },
+  'clear-all': () => {
+    if (!confirm(syncCfg().token ? 'Delete all data on every synced device and start with an empty tracker?' : 'Delete all data and start with an empty tracker?')) return;
+    state = emptyState(); closeModal(); commit();
+  },
+};
+
+document.addEventListener('click', e => {
+  document.querySelectorAll('.icon-pick.open').forEach(p => { if (!p.contains(e.target)) p.classList.remove('open'); });
+  const el = e.target.closest('[data-act]');
+  if (el && ACTIONS[el.dataset.act] && !el.disabled) { e.preventDefault(); ACTIONS[el.dataset.act](el); }
+});
+
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (!f.dataset.form) return;
+  e.preventDefault();
+  const fd = new FormData(f);
+  if (f.dataset.form === 'add-task') {
+    const text = String(fd.get('text')).trim();
+    if (!text) return;
+    state.tasks.push({ id: uid(), text, date: f.dataset.date, done: false });
+    commit();
+    $(`form[data-date="${f.dataset.date}"] input`)?.focus();
+  } else if (f.dataset.form === 'add-habit') {
+    const nh = { id: uid(), name: String(fd.get('name')).trim(), group: String(fd.get('group')).trim(), icon: fd.get('icon'), log: {} };
+    const sc = readSchedule(fd);
+    if (sc) nh.schedule = sc;
+    if (fd.get('kind') === 'count') Object.assign(nh, { kind: 'count', target: +fd.get('target') || 1, unit: String(fd.get('unit')).trim() });
+    state.habits.push(nh);
+    commit();
+  } else if (f.dataset.form === 'add-goal') {
+    const base = { id: uid(), title: String(fd.get('title')).trim(), area: String(fd.get('area')).trim() };
+    state.goals.push(fd.get('kind') === 'count'
+      ? { ...base, kind: 'count', target: Math.max(1, +fd.get('target') || 1), current: 0, ...parseSource(fd.get('habit')) }
+      : { ...base, kind: 'steps', steps: [], done: false });
+    commit();
+  } else if (f.dataset.form === 'add-tx') {
+    const t = readTx(fd, { id: uid() });
+    if (!t) return;
+    state.money.tx.push(t);
+    monthOffset = monthOffsetOf(t.date);
+    commit();
+    $('form[data-form="add-tx"] input[name=amount]')?.focus();
+  } else if (f.dataset.form === 'add-step') {
+    const text = String(fd.get('text')).trim(), g = state.goals.find(x => x.id === f.dataset.id);
+    if (!text || !g) return;
+    g.steps.push({ id: uid(), text, done: false });
+    commit();
+    $(`form[data-form="add-step"][data-id="${g.id}"] input`)?.focus();
+  }
+});
+
+// Live inputs: update in place while dragging/typing, persist without a full re-render.
+document.addEventListener('input', e => {
+  const el = e.target, kind = el.dataset.input;
+  if (kind === 'energy') {
+    state.energy[TODAY_ISO] = +el.value;
+    $('#energy-out').textContent = el.value + '%';
+    save();
+  } else if (kind === 'goal-kind') {
+    el.form.classList.toggle('is-counter', el.value === 'count');
+  } else if (kind === 'sched') {
+    el.form.classList.toggle('is-days', el.value === 'days');
+    el.form.classList.toggle('is-weekly', el.value === 'weekly');
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  const v = location.hash.slice(1);
+  if (v !== view && RENDER[v]) { view = v; render(); }
+});
+
+/* ================= sync (Cloudflare: functions/api + D1) ================= */
+// The whole state lives in one row per user: state(name, rev, data). Each device keeps
+// a local copy plus a "base" (the last version it synced). On sync, local and cloud changes since
+// that base are merged item by item (by id for lists, by key for maps), then saved with rev + 1 —
+// only if nobody else saved in between; otherwise it fetches again and re-merges.
+const SYNC_STORE = STORE + '-sync', BASE_STORE = STORE + '-base';
+const syncCfg = () => { try { return JSON.parse(localStorage.getItem(SYNC_STORE)) || {}; } catch { return {}; } };
+const saveSyncCfg = c => localStorage.setItem(SYNC_STORE, JSON.stringify(c));
+const loadBase = () => { try { return JSON.parse(localStorage.getItem(BASE_STORE)); } catch { return null; } };
+const sync = { status: 'ok', last: 0, error: '', running: false, again: false, timer: 0, renderLater: false };
+const syncLabel = () => sync.status === 'err' ? `not synced — ${sync.error}` : sync.status === 'busy' ? 'syncing…'
+  : sync.last ? `synced ${new Date(sync.last).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : 'waiting to sync';
+function setSync(status, error = '') { sync.status = status; sync.error = error; if (status === 'ok') sync.last = Date.now(); renderNav(); }
+
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const stable = v => JSON.stringify(v, (k, x) => (isObj(x) ? Object.fromEntries(Object.keys(x).sort().map(key => [key, x[key]])) : x));
+const same = (a, b) => stable(a) === stable(b);
+const idList = a => Array.isArray(a) && a.every(x => isObj(x) && x.id != null);
+// Three-way merge: keep whichever side changed since base; if both changed, go deeper; a true clash keeps this device's value.
+function merge3(base, local, remote) {
+  if (same(local, remote)) return local;
+  if (base !== undefined && same(base, local)) return remote;
+  if (base !== undefined && same(base, remote)) return local;
+  if (isObj(local) && isObj(remote)) {
+    const b = isObj(base) ? base : {}, out = {};
+    for (const k of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+      const inL = k in local, inR = k in remote, inB = k in b;
+      if (inL && inR) out[k] = merge3(inB ? b[k] : undefined, local[k], remote[k]);
+      else if (inL) { if (!(inB && same(b[k], local[k]))) out[k] = local[k]; } // remote deleted it, unless we edited it
+      else if (!(inB && same(b[k], remote[k]))) out[k] = remote[k];             // we deleted it, unless they edited it
+    }
+    return out;
+  }
+  if (idList(local) && idList(remote)) {
+    const bMap = new Map((idList(base) ? base : []).map(x => [x.id, x])), rMap = new Map(remote.map(x => [x.id, x]));
+    const lIds = new Set(local.map(x => x.id)), out = [];
+    for (const x of local) {
+      if (rMap.has(x.id)) out.push(merge3(bMap.get(x.id), x, rMap.get(x.id)));
+      else if (!(bMap.has(x.id) && same(bMap.get(x.id), x))) out.push(x);
+    }
+    for (const x of remote) if (!lIds.has(x.id) && !(bMap.has(x.id) && same(bMap.get(x.id), x))) out.push(x);
+    return out;
+  }
+  return local;
+}
+// A fresh device has nothing worth keeping: take the cloud copy as is.
+const pristine = s => !s.habits.length && !s.tasks.length && !s.goals.length && !s.numbers.length && !s.balance.length && !s.money.tx.length && !Object.keys(s.energy).length;
+
+// Sync needs the app's /api, which exists only in the online (Cloudflare) version.
+const syncAvailable = () => location.protocol === 'https:';
+async function api(path, { method = 'GET', body } = {}) {
+  const c = syncCfg();
+  const res = await fetch('/api/' + path, {
+    method, cache: 'no-store', body: body && JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json', ...(c.token ? { Authorization: 'Bearer ' + c.token } : {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== 'login') { saveSyncCfg({ lastUser: c.name }); renderNav(); throw new Error('please sign in again'); }
+  if (!res.ok) { const e = new Error(data.error || `HTTP ${res.status}`); e.status = res.status; throw e; }
+  return data;
+}
+async function syncSignIn(name, password) {
+  const c = syncCfg();
+  setSync('busy');
+  try {
+    const d = await api('login', { method: 'POST', body: { name, password } });
+    // Another person used this device before: start from their own data, not the last person's.
+    if (c.lastUser && c.lastUser !== d.name) { state = emptyState(); localStorage.setItem(STORE, JSON.stringify(state)); }
+    localStorage.removeItem(BASE_STORE);
+    saveSyncCfg({ name: d.name, token: d.token });
+    await syncNow();
+    render();
+  } catch (e) { setSync('err', e.message); alert('Sign-in failed: ' + e.message); }
+}
+function scheduleSync(ms = 1500) {
+  if (!syncCfg().token) return;
+  clearTimeout(sync.timer);
+  sync.timer = setTimeout(syncNow, ms);
+}
+async function syncNow() {
+  if (!syncCfg().token) return;
+  if (sync.running) { sync.again = true; return; }
+  if (!navigator.onLine) return setSync('err', 'offline');
+  sync.running = true; setSync('busy');
+  try {
+    for (let attempt = 0; ; attempt++) {
+      if (attempt > 4) throw new Error('too many edits at once, will retry');
+      const start = JSON.parse(JSON.stringify(state));
+      const base = loadBase();
+      const remote = await api('state'); // { rev, data } — rev 0 / data null when nothing is saved yet
+      const next = !remote.data ? start : base ? merge3(base.data, start, remote.data) : pristine(start) ? remote.data : merge3(undefined, start, remote.data);
+      let rev = remote.rev;
+      if (!remote.data || !same(next, remote.data)) {
+        try { rev = (await api('state', { method: 'PUT', body: { rev: remote.rev, data: next } })).rev; }
+        catch (e) { if (e.status === 409) continue; throw e; } // another device saved first: merge again
+      }
+      localStorage.setItem(BASE_STORE, JSON.stringify({ rev, data: next }));
+      // Edits made while we were talking to the server are kept on top.
+      const merged = same(state, start) ? next : merge3(start, state, next);
+      if (!same(merged, state)) {
+        state = migrate(JSON.parse(JSON.stringify(merged)));
+        localStorage.setItem(STORE, JSON.stringify(state));
+        softRender();
+      }
+      if (!same(merged, next)) sync.again = true;
+      break;
+    }
+    setSync('ok');
+  } catch (e) { setSync('err', e.message); }
+  finally { sync.running = false; if (sync.again) { sync.again = false; scheduleSync(300); } }
+}
+// Don't re-render under the user's fingers: wait for an open dialog or a focused field.
+const typing = () => $('#modal').classList.contains('open') || (document.activeElement?.matches('input:not([type=range]), textarea, select') ?? false);
+function softRender() { if (typing()) sync.renderLater = true; else render(); }
+function flushRender() { if (sync.renderLater && !typing()) { sync.renderLater = false; render(); } }
+document.addEventListener('focusout', () => setTimeout(flushRender, 0));
+window.addEventListener('online', () => scheduleSync(0));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleSync(0); });
+setInterval(() => { if (!document.hidden) scheduleSync(0); }, 45000);
+
+render();
+scheduleSync(0);
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// TODAY / YEAR are fixed at load: reload once the date changes (past midnight, new year),
+// checked every minute and when the window comes back — but never while a dialog is open.
+const dayChanged = () => iso(new Date()) !== TODAY_ISO;
+const reloadIfNewDay = () => { if (dayChanged() && !$('#modal').classList.contains('open')) location.reload(); };
+setInterval(reloadIfNewDay, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reloadIfNewDay(); });
+</script>
+</body>
+</html>
