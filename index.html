@@ -841,8 +841,10 @@ function yearWeeks() {
 function habitStarts() {
   const firstLog = h => Object.keys(h.log).filter(k => h.log[k] && !isFuture(k)).sort()[0];
   const first = state.habits.map(firstLog).filter(Boolean).sort()[0];
-  // Habits from before creation dates were stored count from the first day anything was logged.
-  return { first, hs: first ? state.habits.map(h => ({ h, from: [h.created || first, firstLog(h) || TODAY_ISO].sort()[0] })) : [] };
+  // Habits from before creation dates were stored count from the first day they were ticked
+  // (or, if never ticked, from the first day anything was logged).
+  const from = h => (h.created ? [h.created, firstLog(h) || TODAY_ISO].sort()[0] : firstLog(h) || first);
+  return { first, hs: first ? state.habits.map(h => ({ h, from: from(h) })) : [] };
 }
 function dayScore(hs, s) {
   const parts = [];
