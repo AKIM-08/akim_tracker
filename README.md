@@ -9,6 +9,8 @@ syncs across your devices and works offline.
 
 - **Vision dashboard.** Your statement, yearly numbers, this week's tasks and habits, energy, goals
   and a life-balance chart. Everything on it is calculated from what you do.
+- **A tree that grows with you.** Every full day of habits makes it bigger, and it never shrinks. Its
+  leaves follow your last two weeks.
 - **Habits.**
   - Yes/no habits, or amounts like "2,000 ml of water" or "10 pages".
   - Habits can be daily, on certain weekdays, or a number of times per week.

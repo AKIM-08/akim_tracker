@@ -51,6 +51,8 @@
   --backdrop: rgba(5, 8, 7, .6);
   --field: rgba(0, 0, 0, .25);
   --core: #fff;
+  --orb: #e6eee0; --hill-1: #2b3f38; --hill-2: #20312b; --ground: #17231f; --soil: #0f1815;
+  --bark: #a08f7c; --dry: #c9a15c; --leaf-1: #8fbf86; --leaf-2: #b9dbab; --leaf-3: #6fa36c;
   color-scheme: dark;
   --radius: 22px;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
@@ -89,6 +91,8 @@
   --backdrop: rgba(90, 60, 70, .3);
   --field: rgba(255, 255, 255, .7);
   --core: #fff;
+  --orb: #ffcad4; --hill-1: #d8e2dc; --hill-2: #c3d3c9; --ground: #a9c0b3; --soil: #8fa99b;
+  --bark: #8a6a6c; --dry: #d39a5e; --leaf-1: #f4acb7; --leaf-2: #ffcad4; --leaf-3: #e08c9c;
   color-scheme: light;
 }
 
@@ -204,6 +208,16 @@ main { grid-column: 2; padding: 18px 22px 18px 14px; min-width: 0; }
 .quote { font-family: var(--serif); font-size: clamp(22px, 2vw, 28px); font-weight: 600; margin: 0; line-height: 1.25; }
 .quote em { font-weight: 500; }
 .corner { position: absolute; top: 16px; right: 16px; }
+.a-vision { overflow: hidden; }
+.a-vision > .corner { z-index: 1; }
+.a-vision > :not(.tree):not(.corner) { max-width: 54%; }
+.tree { position: absolute; inset: 0 0 0 auto; width: 48%; border-radius: inherit;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%); mask-image: linear-gradient(90deg, transparent, #000 38%); }
+.tree svg { display: block; width: 100%; height: 100%; }
+.tree:focus-visible { outline: 2px solid var(--good); outline-offset: -4px; }
+.tree-cap { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.tree-big { height: 230px; border-radius: 16px; overflow: hidden; }
+.tree-big svg { display: block; width: 100%; height: 100%; }
 
 /* numbers */
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-top: 12px; }
@@ -487,6 +501,11 @@ html { -webkit-tap-highlight-color: transparent; }
   .avatar { width: 34px; height: 34px; font-size: 17px; margin: 0 2px 0 0; flex: none; }
   .nav-item { flex: 1; width: auto; min-width: 0; padding: 8px 0 6px; font-size: 8.5px; letter-spacing: .06em; }
   main { padding: calc(12px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom)); }
+  .card.a-vision { padding-bottom: 186px; }
+  .a-vision > :not(.tree):not(.corner) { max-width: none; }
+  .a-vision > .label { padding-right: 40px; }
+  .tree { inset: auto 0 0; width: 100%; height: 180px;
+    -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
   .page-head { margin: 4px 0 14px; }
   .page-head h1 { font-size: 34px; }
   .card { padding: 16px 16px; border-radius: 20px; }
@@ -793,6 +812,73 @@ function yearWeeks() {
   }
   return { total, current, rates };
 }
+/* ================= the tree ================= */
+// Each day counts for the share of its due habits that were done (0 to 1); the sum is the tree's size, so it only
+// grows. A weekly habit counts on the days it's done and never drags a day down. Leaves follow the last two weeks.
+function treeStats() {
+  const firstLog = h => Object.keys(h.log).filter(k => h.log[k] && !isFuture(k)).sort()[0];
+  const first = state.habits.map(firstLog).filter(Boolean).sort()[0];
+  if (!first) return { days: 0, recent: 0 };
+  // Habits from before creation dates were stored count from the first day anything was logged.
+  const hs = state.habits.map(h => ({ h, from: [h.created || first, firstLog(h) || TODAY_ISO].sort()[0] }));
+  let days = 0;
+  for (let d = parseISO(first); d <= TODAY; d = addDays(d, 1)) {
+    const s = iso(d), parts = [];
+    for (const { h, from } of hs) {
+      const f = fracOn(h, s);
+      // On the day a habit is added, it only counts if it was done.
+      if (f > 0 || (s >= from && s !== h.created && !isWeekly(h) && dueOn(h, s))) parts.push(f);
+    }
+    days += avg(parts);
+  }
+  // Today isn't over, so it can only help.
+  const rate = to => {
+    const r = hs.map(({ h, from }) => { const a = parseISO(from), b = addDays(TODAY, -13); return habitRate(h, a > b ? a : b, to); }).filter(v => v != null);
+    return r.length ? avg(r) : 0;
+  };
+  return { days, recent: Math.max(rate(TODAY), rate(addDays(TODAY, -1))) };
+}
+const TREE_STAGES = [[0, 'A seed'], [.01, 'A sprout'], [21, 'A sapling'], [75, 'A young tree'], [200, 'A strong tree'], [330, 'A full-grown tree']];
+const treeStage = days => TREE_STAGES.filter(x => days >= x[0]).pop()[1];
+const treeDays = days => { const n = days < 10 ? Math.floor(days * 10) / 10 : Math.floor(days); return `${n} full day${n === 1 ? '' : 's'}`; };
+function seeded(a) {
+  return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+// Random numbers are drawn in a fixed order, so it is always the same tree, only bigger or leafier.
+function treeSvg(days, health) {
+  const t = days > 0 ? Math.min(1, Math.sqrt((days + 3) / 368)) : 0, R = seeded(11), k = .78 * (1 + 1.1 * (1 - t)), X = 380, Y = 316;
+  const c1 = v => clamp(v, 0, 1), n1 = v => v.toFixed(1), colors = groups().map(groupColor);
+  const wood = [], leaves = [], flowers = [], fallen = [];
+  const branch = (x, y, a, len, d) => {
+    const g = c1((t - d * .105) / .34), r1 = R(), bend = (R() - .5) * .35, L = len * g * (.76 + .24 * t) * (.9 + .2 * r1);
+    const x2 = x + Math.cos(a) * L, y2 = y + Math.sin(a) * L;
+    if (g > 0) wood.push(`<path d="M${n1(x)} ${n1(y)}Q${n1(x + Math.cos(a + bend) * L * .55)} ${n1(y + Math.sin(a + bend) * L * .55)} ${n1(x2)} ${n1(y2)}" stroke-width="${n1(k * Math.max(1.1, (3 + 21 * t) * .64 ** d * (.4 + .6 * g)))}"/>`);
+    for (let i = 0; i < (d > 2 ? 4 : d ? 2 : 1); i++) {
+      const p = R(), q = R(), z = R(), c = R(), rot = Math.round(R() * 360), f = R();
+      const size = c1((t - d * .105 - .04) / .12) * (d < 3 ? c1((.62 - t) / .15) : 1);
+      if (!size) continue;
+      if (p < .12 + .88 * health) {
+        const s = k * (5 + 5 * z) * size, e = .45 + .6 * q, lx = n1(x + (x2 - x) * e + (c - .5) * 22 * k * g), ly = n1(y + (y2 - y) * e + (z - .5) * 22 * k * g);
+        const fill = c > .25 + health * 1.1 ? '--dry' : `--leaf-${1 + Math.floor(z * 2.99)}`;
+        leaves.push(`<ellipse cx="${lx}" cy="${ly}" rx="${n1(s)}" ry="${n1(s * .58)}" transform="rotate(${rot} ${lx} ${ly})" style="fill:var(${fill})"/>`);
+        if (colors.length && d > 4 && f < .13 * health * c1((t - .5) * 3)) {
+          flowers.push(`<circle cx="${lx}" cy="${ly}" r="${n1(5.2 * k)}" style="fill:${colors[Math.floor(p * 997) % colors.length]}"/><circle cx="${lx}" cy="${ly}" r="${n1(1.7 * k)}" fill="#fff"/>`);
+        }
+      } else if (d > 3 && f < .12) fallen.push(`<ellipse cx="${Math.round(X + (q - .5) * 330 * k * t)}" cy="${Math.round(Y + 4 + z * 20)}" rx="${n1(6 * k)}" ry="${n1(2.8 * k)}" style="fill:var(--dry)"/>`);
+    }
+    if (d < 7) for (let i = 0, m = d ? 2 : 3; i < m; i++) {
+      const j = R(), l = R(), na = a + (m === 3 ? (i - 1) * .62 : (i ? 1 : -1) * (.3 + .22 * j)) + (j - .5) * .18;
+      branch(x2, y2, na + (-Math.PI / 2 - na) * .07, len * (d ? .74 + .1 * l : .8), d + 1);
+    }
+  };
+  if (t > 0) branch(X, Y, -Math.PI / 2 + .03, 84 * k, 0);
+  return `<svg viewBox="0 0 760 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="205" cy="84" r="46" style="fill:var(--orb)" opacity=".1"/><circle cx="205" cy="84" r="26" style="fill:var(--orb)" opacity=".85"/>
+    <path d="M0 268Q150 212 310 258T760 226V360H0Z" style="fill:var(--hill-1)"/><path d="M0 298Q210 246 450 288T760 270V360H0Z" style="fill:var(--hill-2)"/><path d="M0 320Q380 298 760 320V360H0Z" style="fill:var(--ground)"/>
+    <ellipse cx="${X}" cy="${Y + 3}" rx="${n1((20 + 110 * t) * k)}" ry="${n1((5 + 8 * t) * k)}" style="fill:var(--soil)" opacity=".55"/>${fallen.join('')}
+    ${t ? `<g fill="none" stroke-linecap="round" style="stroke:var(--bark)">${wood.join('')}</g>${leaves.join('')}${flowers.join('')}` : `<ellipse cx="${X}" cy="${Y}" rx="13" ry="9" style="fill:var(--bark)"/>`}</svg>`;
+}
+
 const renderQuote = q => esc(q).replace(/\*(.+?)\*/g, '<em>$1</em>');
 
 /* ================= money ================= */
@@ -848,12 +934,14 @@ function renderNav() {
 
 /* ================= dashboard cards ================= */
 function cardVision() {
-  const v = state.vision;
+  const v = state.vision, tr = treeStats();
   return `<section class="card a-vision">
     <button class="icon-btn corner" data-act="edit-vision" title="Edit vision">${icon('pen', 15)}</button>
     <p class="label">${esc(v.title)}</p>
     <p class="sub">${esc(v.subtitle)}</p>
     ${v.quote.trim() ? `<p class="quote">${renderQuote(v.quote)}</p>` : '<button class="quote faint" data-act="edit-vision" style="text-align:left">Write your vision…</button>'}
+    <p class="tree-cap">${tr.days ? `${treeStage(tr.days)} · ${treeDays(tr.days)}` : 'Tick a habit and your seed sprouts'}</p>
+    <button class="tree" data-act="tree" title="Your tree" aria-label="Your tree: ${treeStage(tr.days).toLowerCase()}, ${treeDays(tr.days)}">${treeSvg(tr.days, tr.recent)}</button>
   </section>`;
 }
 
@@ -1452,6 +1540,13 @@ const ACTIONS = {
   'del-task': el => { state.tasks = state.tasks.filter(x => x.id !== el.dataset.id); commit(); },
   'del-goal': el => { state.goals = state.goals.filter(x => x.id !== el.dataset.id); commit(); },
 
+  tree: () => {
+    const tr = treeStats(), next = TREE_STAGES.find(x => x[0] > tr.days);
+    openModal(treeStage(tr.days), `
+      <div class="tree-big">${treeSvg(tr.days, tr.recent)}</div>
+      <p style="margin:0">${treeDays(tr.days)} so far${tr.days ? ` · ${Math.round(tr.recent * 100)}% in the last 14 days` : ''}${tr.days && next ? `<br><span class="muted">${next[1]} at ${next[0]} full days</span>` : ''}</p>
+      <p class="hint">Doing every habit due that day adds one full day; doing half adds half a day. Missing days never makes the tree smaller: only the leaves follow your last two weeks, so they grow back. Blossoms come later, in your habit groups' colours.</p>`);
+  },
   'edit-vision': () => {
     const v = state.vision;
     openModal('Edit vision', `
@@ -1660,7 +1755,7 @@ document.addEventListener('submit', e => {
     commit();
     $(`form[data-date="${f.dataset.date}"] input`)?.focus();
   } else if (f.dataset.form === 'add-habit') {
-    const nh = { id: uid(), name: String(fd.get('name')).trim(), group: String(fd.get('group')).trim(), icon: fd.get('icon'), log: {} };
+    const nh = { id: uid(), name: String(fd.get('name')).trim(), group: String(fd.get('group')).trim(), icon: fd.get('icon'), log: {}, created: TODAY_ISO };
     const sc = readSchedule(fd);
     if (sc) nh.schedule = sc;
     if (fd.get('kind') === 'count') Object.assign(nh, { kind: 'count', target: +fd.get('target') || 1, unit: String(fd.get('unit')).trim() });
