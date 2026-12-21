@@ -17,3 +17,10 @@ CREATE TABLE IF NOT EXISTS state (
   data    TEXT NOT NULL,                  -- the whole tracker as JSON
   updated INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS backups (
+  name    TEXT NOT NULL REFERENCES users(name) ON DELETE CASCADE,
+  created INTEGER NOT NULL,               -- ms timestamp
+  kind    TEXT NOT NULL,                  -- 'daily', or 'before' (a wipe, import or restore)
+  data    TEXT NOT NULL,
+  PRIMARY KEY (name, created)
+);

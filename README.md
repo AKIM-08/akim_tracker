@@ -11,6 +11,10 @@ syncs across your devices and works offline.
   and a life-balance chart. Everything on it is calculated from what you do.
 - **A tree that grows with you.** Every full day of habits makes it bigger, and it never shrinks. Its
   leaves follow your last two weeks.
+- **Weekly review.** Every Sunday: how the week went, your best day, and one habit to adjust. A curve
+  shows what your 1% days add up to.
+- **Backups.** The server keeps a copy for each of the last 30 days you made changes, and one before
+  every import, restore or wipe. Importing first shows what's in the file next to what you have.
 - **Habits.**
   - Yes/no habits, or amounts like "2,000 ml of water" or "10 pages".
   - Habits can be daily, on certain weekdays, or a number of times per week.
@@ -44,8 +48,8 @@ syncs across your devices and works offline.
 |---|---|
 | [index.html](index.html) | The whole app: plain HTML, CSS and JavaScript, with no build step and no dependencies. Data lives in `localStorage`. |
 | [sw.js](sw.js), [manifest.webmanifest](manifest.webmanifest), [icons/](icons/) | Offline support and installing as an app. |
-| [worker/](worker/) | A Cloudflare Worker that serves the app and the sync API (`/api/login`, `/api/state`, `/api/password`, `/api/logout`). |
-| [schema.sql](schema.sql) | The Cloudflare D1 database: users, sessions, and one saved copy of each person's tracker. |
+| [worker/](worker/) | A Cloudflare Worker that serves the app and the sync API (`/api/login`, `/api/state`, `/api/backups`, `/api/password`, `/api/logout`). |
+| [schema.sql](schema.sql) | The Cloudflare D1 database: users, sessions, each person's tracker, and its backups. |
 | [deploy.py](deploy.py), [add-user.py](add-user.py), [cf.py](cf.py) | Deploying and adding accounts through the Cloudflare API. Python standard library only, no Node needed. |
 | [start.sh](start.sh), [autostart.sh](autostart.sh) | Running it locally (without sync). |
 

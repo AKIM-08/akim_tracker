@@ -4,12 +4,16 @@
 //   POST /api/password (signed in) { current, next } -> { ok }  signs out the account's other devices
 //   POST /api/verify (signed in) { password } -> { ok }  checks the password before a destructive action
 //   GET  /api/state   (signed in)        -> { rev, data }  (rev 0, data null before the first save)
-//   PUT  /api/state   (signed in) { rev, data } -> { rev }  409 if another device saved since `rev`
+//   PUT  /api/state   (signed in) { rev, data, big } -> { rev }  409 if another device saved since `rev`
+//                     big: true before a wipe, import or restore, so the replaced copy is always kept
+//   GET  /api/backups (signed in)        -> { backups: [{ created, kind, habits, goals, tasks }] }
+//   POST /api/backup  (signed in) { created } -> { data }
 // Accounts are created with ./add-user.py; there is no sign-up.
 
 const ITERATIONS = 100000; // PBKDF2-SHA256; must match add-user.py (100000 is the Workers maximum)
 const MAX_FAILS = 8, LOCK_MS = 15 * 60 * 1000;
 const MAX_BYTES = 1800000; // D1 rows are limited to about 2 MB
+const KEEP = { daily: 30, before: 10 }; // backups kept per account
 
 const enc = new TextEncoder();
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -87,6 +91,21 @@ async function changePassword(request, env, name, tokenHash) {
   return json({ ok: true });
 }
 
+// Keeps the saved copy that is about to be replaced: the first time each day, and whenever the change is
+// big (the app says so, or the data shrinks by more than half). Empty trackers are not worth keeping.
+function backupStatements(env, name, rev, newLength, big) {
+  const now = Date.now(), today = now - now % 86400000, count = k => `COALESCE(json_array_length(data, '$.${k}'), 0)`;
+  return [
+    env.DB.prepare(`INSERT OR IGNORE INTO backups (name, created, kind, data)
+      SELECT name, ?, CASE WHEN ? OR length(data) > ? THEN 'before' ELSE 'daily' END, data FROM state
+      WHERE name = ? AND rev = ? AND ${['habits', 'goals', 'tasks', 'numbers', 'money.tx'].map(count).join(' + ')} > 0
+        AND (? OR length(data) > ? OR NOT EXISTS (SELECT 1 FROM backups WHERE name = ? AND kind = 'daily' AND created >= ?))`)
+      .bind(now, big, newLength * 2, name, rev, big, newLength * 2, name, today),
+    ...Object.entries(KEEP).map(([kind, n]) => env.DB.prepare(`DELETE FROM backups WHERE name = ? AND kind = ? AND created NOT IN
+      (SELECT created FROM backups WHERE name = ? AND kind = ? ORDER BY created DESC LIMIT ?)`).bind(name, kind, name, kind, n)),
+  ];
+}
+
 export async function handleApi(request, env, route) {
   const method = request.method;
   try {
@@ -114,11 +133,26 @@ export async function handleApi(request, env, route) {
       const data = JSON.stringify(body.data);
       if (data.length > MAX_BYTES) return json({ error: 'Too much data to save' }, 413);
       // Only saves if nobody else saved since body.rev (optimistic concurrency).
+      // The backup is made in the same transaction, and only if this save goes through.
       const res = body.rev === 0
         ? await env.DB.prepare('INSERT OR IGNORE INTO state (name, rev, data, updated) VALUES (?, 1, ?, ?)').bind(name, data, Date.now()).run()
-        : await env.DB.prepare('UPDATE state SET rev = rev + 1, data = ?, updated = ? WHERE name = ? AND rev = ?').bind(data, Date.now(), name, body.rev).run();
+        : (await env.DB.batch([
+            ...backupStatements(env, name, body.rev, data.length, body.big === true ? 1 : 0),
+            env.DB.prepare('UPDATE state SET rev = rev + 1, data = ?, updated = ? WHERE name = ? AND rev = ?').bind(data, Date.now(), name, body.rev),
+          ])).pop();
       if (!res.meta.changes) return json({ error: 'Changed on another device' }, 409);
       return json({ rev: body.rev + 1 });
+    }
+    if (route === 'backups' && method === 'GET') {
+      const rows = await env.DB.prepare(`SELECT created, kind, json_array_length(data, '$.habits') AS habits,
+        json_array_length(data, '$.goals') AS goals, json_array_length(data, '$.tasks') AS tasks
+        FROM backups WHERE name = ? ORDER BY created DESC`).bind(name).all();
+      return json({ backups: rows.results });
+    }
+    if (route === 'backup' && method === 'POST') {
+      const body = await request.json().catch(() => null);
+      const row = await env.DB.prepare('SELECT data FROM backups WHERE name = ? AND created = ?').bind(name, Number(body?.created) || 0).first();
+      return row ? json({ data: JSON.parse(row.data) }) : json({ error: 'That backup is no longer there' }, 404);
     }
     return json({ error: 'Not found' }, 404);
   } catch (e) {

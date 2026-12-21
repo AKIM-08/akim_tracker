@@ -219,6 +219,28 @@ main { grid-column: 2; padding: 18px 22px 18px 14px; min-width: 0; }
 .tree-big { height: 230px; border-radius: 16px; overflow: hidden; }
 .tree-big svg { display: block; width: 100%; height: 100%; }
 
+/* progress (Habits page) and backups */
+.prog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.prog h3, .cmp-title { font-family: var(--serif); font-size: 22px; font-weight: 600; margin: 0; }
+.prog p { margin: 6px 0 0; line-height: 1.5; }
+.rev-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.rev-stats b { display: block; font-family: var(--serif); font-size: 30px; font-weight: 500; line-height: 1.2; }
+.rev-stats span { font-size: 13px; color: var(--muted); }
+.rev-bars { display: grid; gap: 10px; font-size: 14px; margin-bottom: 16px; }
+.rev-bars > div { display: grid; grid-template-columns: minmax(0, 38%) 1fr 44px; gap: 12px; align-items: center; }
+.rev-bars > div > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rev-bars > div > span:last-child { text-align: right; }
+.rev-bars u { height: 7px; border-radius: 9px; background: rgb(var(--hi) / .08); overflow: hidden; }
+.rev-bars u i { display: block; height: 100%; border-radius: 9px; background: var(--good); }
+#curve { display: block; width: 100%; height: 260px; margin-top: 14px; }
+#curve text { font-size: 13px; fill: var(--muted); }
+.cmp { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.cmp th { font-weight: 500; font-size: 13px; color: var(--muted); }
+.cmp th, .cmp td { padding: 8px 0; text-align: right; border-bottom: 1px solid var(--line); }
+.cmp :is(th, td):first-child { text-align: left; }
+.bk-list { max-height: 46vh; overflow: auto; }
+.bk { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+
 /* numbers */
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-top: 12px; }
 .tile {
@@ -438,7 +460,7 @@ form:not(.is-counter) .counter-only { display: none; }
 .mstat b.out, .over-txt { color: var(--bad); }
 .money-cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .stack { display: grid; gap: 14px; }
-@media (max-width: 1000px) { .money-cols { grid-template-columns: 1fr; } .mstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { .prog { grid-template-columns: 1fr; } .money-cols { grid-template-columns: 1fr; } .mstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cdot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .tx-row { font-size: 14.5px; }
 .tx-date { width: 50px; flex: none; color: var(--faint); font-size: 12.5px; }
@@ -815,28 +837,34 @@ function yearWeeks() {
 /* ================= the tree ================= */
 // Each day counts for the share of its due habits that were done (0 to 1); the sum is the tree's size, so it only
 // grows. A weekly habit counts on the days it's done and never drags a day down. Leaves follow the last two weeks.
-function treeStats() {
+// When each habit started: { first, hs: [{ h, from }] }. first is the first day anything was logged.
+function habitStarts() {
   const firstLog = h => Object.keys(h.log).filter(k => h.log[k] && !isFuture(k)).sort()[0];
   const first = state.habits.map(firstLog).filter(Boolean).sort()[0];
-  if (!first) return { days: 0, recent: 0 };
   // Habits from before creation dates were stored count from the first day anything was logged.
-  const hs = state.habits.map(h => ({ h, from: [h.created || first, firstLog(h) || TODAY_ISO].sort()[0] }));
-  let days = 0;
-  for (let d = parseISO(first); d <= TODAY; d = addDays(d, 1)) {
-    const s = iso(d), parts = [];
-    for (const { h, from } of hs) {
-      const f = fracOn(h, s);
-      // On the day a habit is added, it only counts if it was done.
-      if (f > 0 || (s >= from && s !== h.created && !isWeekly(h) && dueOn(h, s))) parts.push(f);
-    }
-    days += avg(parts);
+  return { first, hs: first ? state.habits.map(h => ({ h, from: [h.created || first, firstLog(h) || TODAY_ISO].sort()[0] })) : [] };
+}
+function dayScore(hs, s) {
+  const parts = [];
+  for (const { h, from } of hs) {
+    const f = fracOn(h, s);
+    // On the day a habit is added, it only counts if it was done.
+    if (f > 0 || (s >= from && s !== h.created && !isWeekly(h) && dueOn(h, s))) parts.push(f);
   }
-  // Today isn't over, so it can only help.
-  const rate = to => {
-    const r = hs.map(({ h, from }) => { const a = parseISO(from), b = addDays(TODAY, -13); return habitRate(h, a > b ? a : b, to); }).filter(v => v != null);
-    return r.length ? avg(r) : 0;
-  };
-  return { days, recent: Math.max(rate(TODAY), rate(addDays(TODAY, -1))) };
+  return avg(parts);
+}
+// A habit's rate between two dates, from when it started. Today isn't over, so it can only help.
+function rateSince({ h, from }, a, b) {
+  const start = parseISO(from) > a ? parseISO(from) : a, all = habitRate(h, start, b);
+  return b < TODAY ? all : [all, habitRate(h, start, addDays(TODAY, -1))].reduce((x, y) => (x == null ? y : y == null ? x : Math.max(x, y)));
+}
+const avgSince = (hs, a, b) => { const r = hs.map(x => rateSince(x, a, b)).filter(v => v != null); return r.length ? avg(r) : null; };
+function treeStats() {
+  const { first, hs } = habitStarts();
+  if (!first) return { days: 0, recent: 0 };
+  let days = 0;
+  for (let d = parseISO(first); d <= TODAY; d = addDays(d, 1)) days += dayScore(hs, iso(d));
+  return { days, recent: avgSince(hs, addDays(TODAY, -13), TODAY) || 0 };
 }
 const TREE_STAGES = [[0, 'A seed'], [.01, 'A sprout'], [21, 'A sapling'], [75, 'A young tree'], [200, 'A strong tree'], [330, 'A full-grown tree']];
 const treeStage = days => TREE_STAGES.filter(x => days >= x[0]).pop()[1];
@@ -878,6 +906,62 @@ function treeSvg(days, health) {
     <ellipse cx="${X}" cy="${Y + 3}" rx="${n1((20 + 110 * t) * k)}" ry="${n1((5 + 8 * t) * k)}" style="fill:var(--soil)" opacity=".55"/>${fallen.join('')}
     ${t ? `<g fill="none" stroke-linecap="round" style="stroke:var(--bark)">${wood.join('')}</g>${leaves.join('')}${flowers.join('')}` : `<ellipse cx="${X}" cy="${Y}" rx="13" ry="9" style="fill:var(--bark)"/>`}</svg>`;
 }
+
+/* ================= progress ================= */
+// The Sunday review covers this week on Sundays, and the last full week on other days.
+function reviewSuggestion(h, a) {
+  const goal = weekGoal(h), done = weekDays(a).filter(d => doneOn(h, iso(d))).length, name = esc(h.name), when = a ? 'this week' : 'next week';
+  const slipped = `<b>${name}</b> was done ${done} ${done === 1 ? 'time' : 'times'} out of ${goal}. `;
+  if (isQty(h) && h.target > 1) {
+    const half = h.target / 2, tidy = half >= 100 ? Math.round(half / 50) * 50 : Math.ceil(half);
+    return slipped + `Try ${fmt(tidy)}${h.unit ? ' ' + esc(h.unit) : ''} instead of ${fmt(h.target)} ${when}?`;
+  }
+  if (goal > 2) return slipped + `Try ${Math.max(2, Math.min(goal - 1, done + 2))} times ${when}, then build back up?`;
+  return slipped + `Try picking a fixed day and time for it ${when}?`;
+}
+function cardReview() {
+  const off = dow(TODAY_ISO) === 6 ? 0 : -1, days = weekDays(off), { hs } = habitStarts();
+  const day = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const rows = hs.filter(x => x.from <= iso(days[6])).map(x => ({ h: x.h, r: rateSince(x, days[0], days[6]) })).filter(x => x.r != null).sort((a, b) => b.r - a.r);
+  const wrap = body => `<section class="card"><h3>Your Sunday review</h3>${body}</section>`;
+  if (!rows.length) return wrap(`<p class="muted">Every Sunday, a short summary of your week with one thing to work on. Your first one comes on ${day(weekDays(0)[6])}.</p>`);
+  const rate = avg(rows.map(x => x.r)), prev = weekDays(off - 1), before = hs.filter(x => x.from <= iso(prev[6])), was = before.length ? avgSince(before, prev[0], prev[6]) : null;
+  const diff = was == null ? null : Math.round(rate * 100) - Math.round(was * 100);
+  const scores = days.filter(d => d <= TODAY).map(d => dayScore(hs, iso(d))), top = Math.max(...scores), low = rows[rows.length - 1];
+  return wrap(`<p class="muted">${day(days[0])} – ${day(days[6])}</p>
+    <div class="rev-stats"><div><b>${Math.round(rate * 100)}%</b><span>habits done</span></div>
+      <div><b>${diff == null ? '—' : (diff > 0 ? '+' : diff < 0 ? '−' : '') + Math.abs(diff)}</b><span>${diff == null ? 'no week before' : 'points on the week before'}</span></div>
+      <div><b>${top > 0 ? DAY[scores.indexOf(top)] : '—'}</b><span>best day</span></div></div>
+    <div class="rev-bars">${rows.map(({ h, r }) => `<div><span title="${esc(h.name)}">${esc(h.name)}</span><u><i style="width:${Math.round(r * 100)}%"></i></u><span>${Math.round(r * 100)}%</span></div>`).join('')}</div>
+    <p>${low.r < .6 ? reviewSuggestion(low.h, off) : rate >= .9 ? 'A great week. Keep it exactly like this.' : 'Nothing slipped badly. Keep going.'}</p>`);
+}
+const growth = days => 1.01 ** days;
+const times = v => (v < 10 ? (Math.floor(v * 100) / 100).toFixed(2) : v < 100 ? v.toFixed(1) : fmt(Math.round(v))) + '×';
+function cardCurve() {
+  const { days } = treeStats();
+  return `<section class="card"><h3>What 1% a day adds up to</h3>
+    <p class="muted">Every full day multiplies you by 1.01. ${days ? `After ${treeDays(days)}, you're at <b style="color:var(--text)">${times(growth(days))}</b> where you began` : 'You start at 1×'}; a full year of them makes 37.8×.</p>
+    <svg id="curve" data-days="${days}" role="img" aria-label="Growth curve. You are at ${times(growth(days))}"></svg></section>`;
+}
+// Drawn at its real width, so the labels keep their size on phones.
+function drawCurve() {
+  const el = $('#curve');
+  if (!el || !el.clientWidth) return;
+  const W = el.clientWidth, H = 260, days = +el.dataset.days, end = Math.max(365, Math.ceil(days / 365) * 365), top = growth(end) - 1;
+  const L = 44, R = W - 12, X = d => L + d / end * (R - L), Y = v => H - 30 - (v - 1) / top * (H - 64);
+  const line = (a, b) => Array.from({ length: 61 }, (_, i) => a + (b - a) * i / 60).map((d, i) => `${i ? 'L' : 'M'}${X(d).toFixed(1)} ${Y(growth(d)).toFixed(1)}`).join('');
+  const text = (x, y, t, anchor, main) => `<text x="${x}" y="${y}" text-anchor="${anchor}"${main ? ' style="fill:var(--text)"' : ''}>${t}</text>`;
+  const step = [10, 20, 50, 100, 200, 500, 1000].find(s => top / s < 5) || 10 ** Math.floor(Math.log10(top));
+  const ticks = [1]; for (let v = step; v < top * .95 && ticks.length < 11; v += step) ticks.push(v);
+  const x = X(days), y = Y(growth(days)), side = x < L + 60 ? 'start' : x > R - 60 ? 'end' : 'middle';
+  el.innerHTML = ticks.map(v => `<path d="M${L} ${Y(v)}H${R}" style="stroke:var(--line)"/>${text(L - 8, Y(v) + 4, fmt(v), 'end')}`).join('') +
+    `<path d="${line(days, end)}" fill="none" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round" style="stroke:var(--good)"/>
+    ${days ? `<path d="${line(0, days)}" fill="none" stroke-width="4" stroke-linecap="round" style="stroke:var(--good)"/>` : ''}
+    <circle cx="${x}" cy="${y}" r="6.5" style="fill:var(--sage);stroke:var(--panel-b)" stroke-width="2"/>` +
+    text(side === 'start' ? x - 4 : x, y - 16, `You: ${times(growth(days))}`, side, true) + (days < end * .85 ? text(R, Y(growth(end)) - 10, times(growth(end)), 'end', true) : '') +
+    text(L, H - 6, 'Day 0', 'start') + text(R, H - 6, `${fmt(end)} full days`, 'end');
+}
+window.addEventListener('resize', drawCurve);
 
 const renderQuote = q => esc(q).replace(/\*(.+?)\*/g, '<em>$1</em>');
 
@@ -1256,7 +1340,8 @@ const RENDER = {
             <span class="acts"><button class="icon-btn edit" data-act="edit-habit" data-id="${h.id}" title="Edit habit">${icon('pen', 13)}</button>
             <button class="icon-btn del" data-act="del-habit" data-id="${h.id}" title="Delete habit">${icon('x', 14)}</button></span></div>`).join('')}
         </section>`).join('') || '<p class="empty">Add your first habit above.</p>'}
-      </div>`;
+      </div>
+      ${state.habits.length ? `<div class="prog">${cardReview()}${cardCurve()}</div>` : ''}`;
   },
 
   todo() {
@@ -1372,6 +1457,7 @@ function render() {
   renderNav();
   $('#main').className = view === 'vision' ? 'center' : '';
   $('#main').innerHTML = RENDER[view]();
+  drawCurve();
 }
 
 /* ================= modal ================= */
@@ -1390,6 +1476,34 @@ function openModal(title, body, onSave, saveLabel = 'Save') {
 function closeModal() { const m = $('#modal'); m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); m.innerHTML = ''; flushRender(); }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ================= replacing everything (import, restore, start fresh) ================= */
+let pendingReplace = null;
+const plural = (n, word) => `${fmt(n)} ${word}${+n === 1 ? '' : 's'}`;
+const dataCounts = s => [['Habits', s.habits.length], ['Days ticked', s.habits.reduce((n, h) => n + Object.values(h.log || {}).filter(Boolean).length, 0)],
+  ['Goals', s.goals.length], ['Tasks', s.tasks.length], ['Numbers', s.numbers.length], ['Money entries', s.money.tx.length]];
+// Shows what is in a backup next to what you have now, before anything is replaced.
+function reviewReplace(next, source) {
+  const empty = pristine(next), now = dataCounts(state);
+  openModal(empty ? 'This backup is empty' : 'Replace your data?', `
+    <p style="margin:0;overflow-wrap:anywhere">${esc(source)}</p>
+    <table class="cmp"><tr><th></th><th>You have now</th><th>Backup</th></tr>${dataCounts(next).map(([k, v], i) => `<tr><td>${k}</td><td>${fmt(now[i][1])}</td><td>${fmt(v)}</td></tr>`).join('')}</table>
+    <p class="muted" style="margin:0;font-size:13.5px">${empty ? 'Using it would leave you with an empty tracker.' : 'Everything you have now is replaced by the backup.'} ${syncCfg().token ? 'What you have now is kept in Settings → Backups.' : 'Export what you have now first if you might want it back.'}</p>
+    <div class="modal-actions">${empty
+      ? '<button type="button" class="btn danger" data-act="replace-go">Use it anyway</button><button type="button" class="btn primary" data-close>Keep my data</button>'
+      : '<button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn primary" data-act="replace-go">Replace my data</button>'}</div>`);
+  pendingReplace = next;
+}
+// Saves the latest changes first, so the server's copy of what is being replaced is complete.
+async function replaceAll(next) {
+  if (syncCfg().token) {
+    for (let i = 0; i < 50 && sync.running; i++) await new Promise(r => setTimeout(r, 100));
+    await syncNow();
+    if (sync.status === 'err' && !confirm(`Your latest changes couldn't be saved first (${sync.error}), so Backups may miss them. Continue anyway?`)) return;
+    localStorage.setItem(BIG_STORE, '1');
+  }
+  state = next; commit();
+}
 
 /* ================= actions ================= */
 const ACTIONS = {
@@ -1646,7 +1760,7 @@ const ACTIONS = {
       </div>
       <div class="sync-box"><p class="label">Sync</p>
         ${syncCfg().token ? `<p class="sync-line"><i class="sync-dot ${sync.status}"></i>${esc(syncCfg().name)} · ${esc(syncLabel())}</p>
-          <div class="row" style="flex-wrap:wrap"><button type="button" class="btn ghost" data-act="sync-now">Sync now</button><button type="button" class="btn ghost" data-act="change-password">Change password</button><button type="button" class="btn ghost" data-act="sync-out">Sign out</button></div>`
+          <div class="row" style="flex-wrap:wrap"><button type="button" class="btn ghost" data-act="sync-now">Sync now</button><button type="button" class="btn ghost" data-act="backups">Backups</button><button type="button" class="btn ghost" data-act="change-password">Change password</button><button type="button" class="btn ghost" data-act="sync-out">Sign out</button></div>`
         : syncAvailable() ? `<p class="hint">Sign in to keep your data the same on your computer, phone and any other device.</p>
           <div><button type="button" class="btn ghost" data-act="sync-setup">Sign in</button></div>`
         : `<p class="hint">Sync works in the online version of the app. Open it there and sign in.</p>`}</div>
@@ -1654,6 +1768,7 @@ const ACTIONS = {
       fd => { state.profile.name = fd.get('name') || 'You'; state.money.currency = String(fd.get('currency') ?? '$').trim(); state.money.currencyPos = fd.get('currencyPos') === 'after' ? 'after' : 'before'; });
   },
   export: () => {
+    if (pristine(state) && !confirm('Your tracker is empty, so this backup would be empty too. Export it anyway?')) return;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
     a.download = `1-percent-better-${TODAY_ISO}.json`;
@@ -1666,11 +1781,31 @@ const ACTIONS = {
     inp.onchange = async () => {
       try {
         const data = JSON.parse(await inp.files[0].text());
-        if (![1, 2].includes(data.version) || !Array.isArray(data.habits)) throw new Error('Not a 1% better backup');
-        state = migrate(data); closeModal(); commit();
+        if (!data || ![1, 2].includes(data.version) || !Array.isArray(data.habits)) throw new Error('Not a 1% better backup');
+        reviewReplace(migrate({ ...emptyState(), ...data }), inp.files[0].name);
       } catch (err) { alert('Import failed: ' + err.message); }
     };
     inp.click();
+  },
+  'replace-go': () => { const next = pendingReplace; pendingReplace = null; closeModal(); if (next) replaceAll(next); },
+  backups: async () => {
+    openModal('Backups', '<p class="muted" style="margin:0">Loading…</p>');
+    const box = $('#modal .modal-body');
+    try {
+      const { backups } = await api('backups');
+      if (!box.isConnected) return;
+      box.innerHTML = `<p class="hint">Each day you make a change, the server keeps your data as it was before that day's first change, for the last 30 such days. It also keeps a copy before every Start fresh, import and restore.</p>
+        <div class="bk-list">${backups.map(b => `<div class="bk"><span>${new Date(b.created).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}${b.kind === 'before' ? ' · before a big change' : ''}
+          <br><span class="muted">${plural(b.habits, 'habit')}, ${plural(b.goals, 'goal')}, ${plural(b.tasks, 'task')}</span></span>
+          <button type="button" class="btn ghost" data-act="backup-open" data-created="${+b.created}">Restore</button></div>`).join('') || '<p class="muted">No backups yet. The first one is made the next time you change something.</p>'}</div>`;
+    } catch (e) { if (box.isConnected) box.innerHTML = `<p class="muted" style="margin:0">Couldn't load your backups: ${esc(e.message)}</p>`; }
+  },
+  'backup-open': async el => {
+    el.disabled = true;
+    try {
+      const { data } = await api('backup', { method: 'POST', body: { created: +el.dataset.created } });
+      if (el.isConnected) reviewReplace(migrate({ ...emptyState(), ...data }), 'Backup from ' + new Date(+el.dataset.created).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }));
+    } catch (e) { el.disabled = false; alert("Couldn't open that backup: " + e.message); }
   },
   'set-theme': el => {
     state.profile.theme = el.dataset.theme;
@@ -1715,11 +1850,11 @@ const ACTIONS = {
   },
   'clear-all': () => {
     const c = syncCfg();
-    const wipe = () => { state = emptyState(); commit(); };
+    const wipe = () => replaceAll(emptyState());
     if (c.token) {
       openModal('Start fresh', `
         <input type="text" name="username" value="${esc(c.name)}" autocomplete="username" hidden>
-        <p class="hint">This deletes all your data on every synced device and starts with an empty tracker. Export your data first if you might want it back.</p>
+        <p class="hint">This deletes all your data on every synced device and starts with an empty tracker. A copy is kept in Settings → Backups.</p>
         <label>Your password<input class="field" name="password" type="password" required autocomplete="current-password"></label>`,
         fd => {
           api('verify', { method: 'POST', body: { password: String(fd.get('password')) } })
@@ -1809,6 +1944,7 @@ window.addEventListener('hashchange', () => {
 // that base are merged item by item (by id for lists, by key for maps), then saved with rev + 1 —
 // only if nobody else saved in between; otherwise it fetches again and re-merges.
 const SYNC_STORE = STORE + '-sync', BASE_STORE = STORE + '-base';
+const BIG_STORE = STORE + '-big'; // set until the server has kept the copy that a wipe, import or restore replaces
 const syncCfg = () => { try { return JSON.parse(localStorage.getItem(SYNC_STORE)) || {}; } catch { return {}; } };
 const saveSyncCfg = c => localStorage.setItem(SYNC_STORE, JSON.stringify(c));
 const loadBase = () => { try { return JSON.parse(localStorage.getItem(BASE_STORE)); } catch { return null; } };
@@ -1871,7 +2007,7 @@ async function syncSignIn(name, password) {
     const d = await api('login', { method: 'POST', body: { name, password } });
     // Another person used this device before: start from their own data, not the last person's.
     if (c.lastUser && c.lastUser !== d.name) { state = emptyState(); localStorage.setItem(STORE, JSON.stringify(state)); }
-    localStorage.removeItem(BASE_STORE);
+    localStorage.removeItem(BASE_STORE); localStorage.removeItem(BIG_STORE);
     saveSyncCfg({ name: d.name, token: d.token });
     await syncNow();
     render();
@@ -1895,8 +2031,9 @@ async function syncNow() {
       const remote = await api('state'); // { rev, data } — rev 0 / data null when nothing is saved yet
       const next = !remote.data ? start : base ? merge3(base.data, start, remote.data) : pristine(start) ? remote.data : merge3(undefined, start, remote.data);
       let rev = remote.rev;
+      const big = !!localStorage.getItem(BIG_STORE);
       if (!remote.data || !same(next, remote.data)) {
-        try { rev = (await api('state', { method: 'PUT', body: { rev: remote.rev, data: next } })).rev; }
+        try { rev = (await api('state', { method: 'PUT', body: { rev: remote.rev, data: next, big } })).rev; if (big) localStorage.removeItem(BIG_STORE); }
         catch (e) { if (e.status === 409) continue; throw e; } // another device saved first: merge again
       }
       localStorage.setItem(BASE_STORE, JSON.stringify({ rev, data: next }));
